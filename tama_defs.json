@@ -5153,7 +5153,7 @@
   "gozarutchi": {
     "name": "Gozarutchi",
     "stage": 3,
-    "color": "indigo",
+    "color": "orange",
     "offsets": { "x": 0, "y": 4 },
     "data": {
       "breedable": true,

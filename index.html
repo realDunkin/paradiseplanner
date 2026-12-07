@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Paradise Growth Calculator</title>
+  <title>Paradise Planner</title>
   <link rel="icon" href="images/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,10 +80,29 @@
         2px 2px 0 var(--line), -2px 2px 0 var(--line), 2px -2px 0 var(--line), -2px -2px 0 var(--line), 0 6px 0 var(--line);
     }
 
-    .sound-toggle { margin-left: auto; flex-shrink: 0; white-space: nowrap; }
+    /* Header buttons: 🔊 sound (added by the sound script) then ❓ help, on the right */
+    .header-actions { margin-left: auto; flex-shrink: 0; display: flex; gap: 8px; }
+    .sound-toggle, .help-btn { white-space: nowrap; }
+
+    /* Help dialog: one page per tab, picked with chips */
+    .help-content { max-width: 680px; height: min(720px, 88vh); }
+    .help-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 15px; border-bottom: 3px solid var(--line); background: var(--cream-d); }
+    .help-body { padding: 14px 18px 18px; overflow-y: auto; flex: 1; line-height: 1.5; font-size: 0.92em; }
+    .help-intro { font-weight: 700; margin: 0 0 10px; }
+    .help-body h4 {
+      margin: 14px 0 6px; font-size: 0.95em; color: #fff; display: inline-block; padding: 2px 10px; border-radius: 6px; border: 2px solid var(--line);
+      background: linear-gradient(var(--band-hi) 0 2px, var(--band) 2px calc(100% - 2px), var(--band-lo) calc(100% - 2px)); text-shadow: 1px 1px 0 var(--band-lo);
+    }
+    .help-body ul { margin: 0; padding-left: 20px; }
+    .help-body li + li { margin-top: 4px; }
+    .help-body b { color: #e0337f; }
 
     /* Page layout: tab menu on the left, screen on the right */
     .app-layout { display: flex; align-items: flex-start; gap: 18px; width: 100%; max-width: 1300px; }
+    .site-footer {
+      max-width: 1300px; margin-top: 24px; padding: 0 10px; text-align: center; font-size: 0.75em; font-weight: 700;
+      color: #fff; opacity: 0.8; text-shadow: 1px 1px 0 var(--line);
+    }
     .tab-panels { flex: 1; min-width: 0; }
 
     /* Cream menu bars; the open one gets the pink ▶ cursor and a yellow ring */
@@ -210,14 +229,17 @@
     }
 
     /* --- CALCULATOR: Tama Cell inputs --- */
-    /* Desktop: setup on the left; preview, then the Tama Cells, on the right; stage across the bottom */
+    /* Desktop: setup and preview side by side, the Tama Cells across the full width below them, then the stage */
     @media (min-width: 951px) {
-      #calcContainer { grid-template-rows: auto auto auto; grid-template-areas: "selector preview" "selector cells" "stage stage"; }
-      #calcContainer .selector-panel { align-self: start; }
+      #calcContainer { grid-template-rows: auto auto auto; grid-template-areas: "selector preview" "cells cells" "stage stage"; }
+      #calcContainer .selector-panel { align-self: stretch; }
       #calcContainer .calc-cells-panel { grid-area: cells; }
+      /* Wide enough: the input groups sit side by side */
+      #calcContainer .calc-inputs { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
     }
     .calc-help { margin-top: -4px; }
-    .calc-inputs { display: flex; flex-direction: column; gap: 12px; }
+    /* Every group box is as tall as the tallest one, side by side or stacked */
+    .calc-inputs { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 12px; }
     .calc-group { border: 3px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 10px; }
     .calc-group.locked { opacity: 0.6; }
     .calc-group-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.9em; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
@@ -338,18 +360,20 @@
     /* --- GENE MIXER --- */
     /* Grid: Parent 1 | ✕ | Parent 2 on the first row, Possible Babies spanning the same width below */
     .gene-mixer-container {
-      display: grid; grid-template-columns: minmax(0, 380px) auto minmax(0, 380px);
+      display: grid; grid-template-columns: minmax(0, 380px) 40px minmax(0, 380px); /* fixed middle: full-width rows would widen an auto one */
       justify-content: center; column-gap: 15px; row-gap: 20px;
     }
     .gene-parents { display: contents; }
     .gene-parent { min-width: 0; display: flex; flex-direction: column; }
     .gene-results-panel { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; }
-    .gene-cross {
-      align-self: center; font-size: 2.4em; color: var(--sel-y);
-      text-shadow: 0 3px 0 var(--line), 3px 0 0 var(--line), -3px 0 0 var(--line), 0 -3px 0 var(--line),
-        2px 2px 0 var(--line), -2px 2px 0 var(--line), 2px -2px 0 var(--line), -2px -2px 0 var(--line), 0 5px 0 var(--line);
-    }
-    .gene-toolbar { grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-bottom: -8px; }
+    /* Drawn X (a text ✕ sits off-center in the pixel font): navy outline under a yellow stroke */
+    .gene-cross { align-self: center; justify-self: center; display: flex; color: var(--sel-y); }
+    .gene-cross .x-line { stroke: var(--line); }
+    .gene-cross svg { width: 40px; height: 40px; display: block; overflow: visible; }
+    /* Mix button between the parents and the babies */
+    .gene-mix-row { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: -6px 0; }
+    .gene-mix-btn { font-size: 1.15em; padding: 10px 28px; }
+    .gene-mix-hint { font-size: 0.8em; font-weight: 700; color: #fff; text-shadow: 1px 1px 0 var(--line); }
     .gene-clear-one {
       margin-left: auto; padding: 2px 9px; border-radius: 8px; cursor: pointer; font-size: 0.65em; font-family: var(--pixel);
       background: var(--cream); color: var(--ink); border: 2px solid var(--line); text-shadow: none; text-transform: none;
@@ -369,8 +393,10 @@
     .gene-result-info { font-size: 0.82em; color: var(--ink-soft); align-self: stretch; display: flex; flex-direction: column; gap: 3px; }
     .gene-result-info b { color: var(--ink); }
     .gene-from { color: var(--ink-soft); }
+    .gene-use { align-self: stretch; margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+    .gene-use-label { font-size: 0.75em; font-weight: 800; color: var(--ink-soft); text-align: center; }
     .gene-use-btn { width: 100%; font-size: 0.85em; padding: 6px 10px; }
-    .gene-placeholder { color: var(--ink-soft); font-style: italic; padding: 10px 0; }
+    .gene-placeholder { grid-column: 1 / -1; text-align: center; color: var(--ink-soft); font-style: italic; padding: 10px 0; }
     .color-swatch {
       display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; border: 2px solid var(--line); vertical-align: -2px;
     }
@@ -398,6 +424,11 @@
     .tree-tab:hover { background: var(--cream); color: var(--ink); }
     .tree-tab.active { background: #fff; color: var(--ink); box-shadow: inset 0 4px 0 var(--sel-y); }
     .tree-tab.active::before { content: '▶ '; color: var(--cursor); }
+    .tree-picker { display: none; } /* phone only */
+    .tree-picker .select-trigger { width: 100%; font: inherit; text-align: left; }
+    .tree-picker .select-trigger > span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tree-picker .shell-menu { right: 0; top: calc(100% + 4px); max-height: 300px; overflow-y: auto; }
+    .tree-picker .shell-option span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tree-count {
       display: inline-block; margin-left: 7px; min-width: 18px; padding: 0 6px; border-radius: 6px;
       background: rgba(0, 0, 99, 0.12); font-size: 0.8em; text-align: center;
@@ -447,6 +478,30 @@
     .shell-option:hover { background: #fff; }
     .shell-option.active { background: #fff; border-color: var(--line); }
     .shell-option.active::before { content: '▶'; color: var(--cursor); }
+
+    /* Calculator: the shell picker as a full-width picker, and a field picker drawn on each field's picture */
+    #calcContainer .selector-panel { overflow: visible; } /* let the picker menus hang past the card */
+    #calcContainer .selector-panel .panel-title { border-radius: 11px 11px 0 0; }
+    .calc-picker .select-trigger { width: 100%; font: inherit; text-align: left; }
+    .calc-picker .select-trigger > span:last-of-type { flex: 1; }
+    .calc-picker .shell-picker-btn { padding: 6px 10px 6px 8px; }
+    .calc-picker .shell-picker-btn img { width: 22px; height: 22px; }
+    .calc-picker .shell-menu { right: 0; top: calc(100% + 4px); max-height: 320px; overflow-y: auto; }
+    .field-trigger, .field-option {
+      --field-bg: url('images/fields/default.png');
+      color: #fff; image-rendering: pixelated;
+      text-shadow: 0 2px 0 var(--line), 1px 0 0 var(--line), -1px 0 0 var(--line), 0 -1px 0 var(--line);
+      background: linear-gradient(rgba(0, 0, 99, 0.35), rgba(0, 0, 99, 0.35)), var(--field-bg) center / cover, #335;
+    }
+    .field-trigger:hover, .field-option:hover {
+      background: linear-gradient(rgba(0, 0, 99, 0.15), rgba(0, 0, 99, 0.15)), var(--field-bg) center / cover, #335;
+    }
+    .field-menu { gap: 5px; }
+    .field-option {
+      padding: 9px 12px; border-radius: 8px; border: 3px solid var(--line); cursor: pointer; text-align: left; font-size: 0.9em;
+    }
+    .field-option.active { background: var(--field-bg) center / cover, #335; border-color: var(--frame-y); box-shadow: 0 0 0 2px var(--line); }
+    .field-option.active::before { content: '▶ '; color: var(--sel-y); }
     .tree-empty {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(90%, 420px);
       text-align: center; color: var(--ink); line-height: 1.6; pointer-events: none; font-weight: 700;
@@ -481,14 +536,15 @@
     .tree-branch-option:hover { background: var(--green-l); }
     .tree-branch-option.new { border-style: dashed; }
     .tree-branch-option:disabled { color: var(--teal); cursor: default; background: #fff; }
-    /* ◀ name ▶ ✕ kept together in one bar so they never drift apart */
+    /* Branch name with its ◀ ▶ ✕ buttons in a row underneath, kept together in one card */
     .tree-line-group {
-      display: inline-flex; align-items: center; gap: 2px; flex-wrap: nowrap; white-space: nowrap;
-      background: var(--cream); border: 2px solid var(--line); border-radius: 10px; padding: 2px; max-width: 100%; box-shadow: var(--shadow);
+      display: inline-flex; flex-direction: column; align-items: center; gap: 3px; white-space: nowrap;
+      background: var(--cream); border: 2px solid var(--line); border-radius: 10px; padding: 3px; max-width: 100%; box-shadow: var(--shadow);
     }
+    .tree-line-buttons { display: flex; gap: 4px; justify-content: center; }
     .tree-line-name {
       background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 8px; padding: 3px 10px;
-      font-size: 0.85em; cursor: pointer; max-width: 120px; min-width: 0;
+      font-size: 0.85em; cursor: pointer; max-width: 150px; min-width: 0;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .tree-line-move, .tree-line-delete {
@@ -500,7 +556,7 @@
 
     /* Tamas: white collection cards; the selected one gets the orange + yellow frame */
     .tree-box {
-      position: absolute; width: 150px; height: 196px; box-sizing: border-box; padding: 10px 8px 8px; z-index: 1;
+      position: absolute; width: 150px; height: 208px; box-sizing: border-box; padding: 10px 8px 8px; z-index: 1; /* room for nickname + species + field */
       background: var(--card); border: 4px solid var(--card-frame); border-radius: 12px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 0 0 3px var(--line), var(--shadow);
     }
@@ -699,7 +755,7 @@
 
       /* Gene Mixer: parents stacked, two babies per row */
       .gene-mixer-container { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-      .gene-cross { font-size: 1.8em; justify-self: center; }
+      .gene-cross svg { width: 30px; height: 30px; }
       .gene-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .gene-result .mini-preview { zoom: 0.5; }
       .gene-result-info { font-size: 0.75em; }
@@ -714,6 +770,12 @@
       .step-by-step-container[data-mobile-section="setup"] .right-column,
       .step-by-step-container[data-mobile-section="progress"] .left-column { display: none; }
       .image-stack { flex-direction: column; }
+
+      /* Family Tree: trees in a drop-down on its own row, New Tree / Import below it */
+      .tree-tabs-bar { flex-wrap: wrap; }
+      .tree-tabs { display: none; }
+      .tree-picker { display: block; flex: 1 1 100%; }
+      .tree-tabs-bar > .modal-btn { flex: 1; }
 
       /* Selector modal */
       .modal-content { width: 96%; height: 92vh; border-width: 5px; }
@@ -734,8 +796,11 @@
   <div class="header">
     <img src="images/logo.png" alt="Tamagotchi Paradise Logo" width="204" height="90" />
     <div class="header-text">
-      <h2 class="main-title">Paradise Growth Calculator</h2>
-      <p style="margin: 0;">Calculate the care you need to raise a certain Tama and see what they'd look like when bred!</p>
+      <h2 class="main-title">Paradise Planner</h2>
+      <p style="margin: 0;">Plan your Tamas' growth, preview their babies, and map your family trees!</p>
+    </div>
+    <div class="header-actions">
+      <button class="modal-btn help-btn" id="helpBtn" onclick="openHelp()" title="What does this section do?">❓ Help</button>
     </div>
   </div>
 
@@ -766,13 +831,19 @@
         <h3 class="panel-title">Your Paradise</h3>
 
         <div class="custom-select-group">
-          <label for="calcParadiseSelect">Paradise Version:</label>
-          <select id="calcParadiseSelect" class="dialog-select" onchange="setCalcParadise(this.value)"></select>
+          <label for="calcParadiseBtn">Paradise Version:</label>
+          <div class="shell-picker calc-picker">
+            <button class="select-trigger shell-picker-btn" id="calcParadiseBtn" onclick="toggleCalcMenu('calcParadiseMenu', event)"></button>
+            <div class="shell-menu" id="calcParadiseMenu"></div>
+          </div>
         </div>
 
         <div class="custom-select-group">
-          <label for="calcFieldSelect">Field:</label>
-          <select id="calcFieldSelect" class="dialog-select" onchange="setCalcField(Number(this.value))"></select>
+          <label for="calcFieldBtn">Field:</label>
+          <div class="shell-picker calc-picker">
+            <button class="select-trigger field-trigger" id="calcFieldBtn" onclick="toggleCalcMenu('calcFieldMenu', event)"></button>
+            <div class="shell-menu field-menu" id="calcFieldMenu"></div>
+          </div>
         </div>
 
         <div class="custom-select-group">
@@ -842,6 +913,9 @@
         </div>
 
         <div class="requirements-box" id="calcResult"></div>
+
+        <!-- Shown on the Adult stage only, once the cells lead to a Tama -->
+        <button class="pixel-btn add-to-tree-btn" id="calcAddToTreeBtn" onclick="addCalcAdultToTree()">🌳 Add to Family Tree</button>
       </div>
       </div><!-- /.right-column -->
 
@@ -983,14 +1057,23 @@
   <!-- TAB 2: GENE MIXER -->
   <div id="gene-mixer" class="tab-content">
     <div class="gene-mixer-container">
-      <div class="gene-toolbar">
-        <button class="pixel-btn" id="geneClearBtn" onclick="clearGeneParents()">🧹 Clear Parents</button>
-      </div>
       <!-- Parents: filled by renderGeneMixer() -->
       <div class="gene-parents">
         <div class="gene-parent ui-card" id="geneParentA"></div>
-        <div class="gene-cross">✕</div>
+        <div class="gene-cross" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <path d="M8 8 L32 32 M32 8 L8 32" class="x-line" stroke-width="13" stroke-linecap="square" transform="translate(0 2)" />
+            <path d="M8 8 L32 32 M32 8 L8 32" class="x-line" stroke-width="13" stroke-linecap="square" />
+            <path d="M8 8 L32 32 M32 8 L8 32" stroke="currentColor" stroke-width="6" stroke-linecap="square" />
+          </svg>
+        </div>
         <div class="gene-parent ui-card" id="geneParentB"></div>
+      </div>
+
+      <!-- Mix: the babies only appear once this is pressed -->
+      <div class="gene-mix-row">
+        <button class="modal-btn gene-mix-btn" id="geneMixBtn" onclick="mixGenes()">🧬 Mix Genes!</button>
+        <div class="gene-mix-hint" id="geneMixHint"></div>
       </div>
 
       <!-- Possible babies -->
@@ -1008,6 +1091,11 @@
       <!-- One tab per saved tree -->
       <div class="tree-tabs-bar">
         <div class="tree-tabs" id="treeTabs"></div>
+        <!-- Phone only: the trees as a drop-down instead of scrolling tabs -->
+        <div class="shell-picker tree-picker">
+          <button class="select-trigger" id="treePickerBtn" title="Choose a family tree" aria-label="Choose a family tree" onclick="toggleCalcMenu('treePickerMenu', event)"></button>
+          <div class="shell-menu" id="treePickerMenu"></div>
+        </div>
         <button class="modal-btn" onclick="createTree()">＋ New Tree</button>
         <button class="modal-btn" onclick="document.getElementById('treeImportInput').click()">⬇ Import</button>
         <input type="file" id="treeImportInput" accept=".json,application/json" hidden onchange="importTree(this)">
@@ -1035,6 +1123,10 @@
 
   </div><!-- /.tab-panels -->
   </div><!-- /.app-layout -->
+
+  <footer class="site-footer">
+    Tamagotchi and Tamagotchi Paradise are trademarks of Bandai. This is an unofficial fan project and is not affiliated with or endorsed by Bandai.
+  </footer>
 
   <!-- FAMILY TREE: ADD / EDIT TAMA DIALOG -->
   <div id="treeDialog" class="modal-overlay dialog-overlay">
@@ -1079,6 +1171,18 @@
         <button class="modal-btn" onclick="closeTreeDialog()">Cancel</button>
         <button class="pixel-btn" onclick="saveTreeDialog()">Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- HELP DIALOG (filled by openHelp) -->
+  <div id="helpDialog" class="modal-overlay dialog-overlay" onclick="if (event.target === this) closeHelp()">
+    <div class="dialog-content help-content">
+      <div class="modal-header">
+        <h2>Help</h2>
+        <button class="modal-btn close" onclick="closeHelp()">✖</button>
+      </div>
+      <div class="help-tabs" id="helpTabs"></div>
+      <div class="help-body" id="helpBody"></div>
     </div>
   </div>
 
@@ -1134,6 +1238,7 @@
         <h2 id="modalTitle">Select Tama</h2>
         <input type="text" id="tamaSearchInput" class="modal-search" placeholder="Search by name..." oninput="renderModalGrid()">
         <button class="modal-btn" id="sortBtn" onclick="toggleSort()">Sort: A-Z</button>
+        <button class="modal-btn" id="randomBtn" onclick="pickRandom()" title="Pick a random option from the current list">Random</button>
         <button class="modal-btn close" onclick="closeModal()">✖</button>
       </div>
       <div class="modal-filters" id="modalFilters"></div>
@@ -1688,8 +1793,8 @@
       }
     }
 
-    // Phone layout: show either the Tama & Path half or the Preview & Stage half
     // Phone layout (Step-by-Step and Calculator): show one half of the tab the button is in
+    // (btn may also be the tab element itself)
     function showMobileSection(section, btn) {
       const tab = btn ? btn.closest('.tab-content') : document.getElementById('step-by-step');
       tab.querySelector('.step-by-step-container').dataset.mobileSection = section;
@@ -1698,11 +1803,123 @@
     }
 
     // 2. Tab Switching
+    // btnElement is optional: without it, the menu button for tabName is highlighted
     function openTab(tabName, btnElement) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
       document.getElementById(tabName).classList.add('active');
-      btnElement.classList.add('active');
+      const btn = btnElement || document.querySelector(`.tab-btn[onclick*="'${tabName}'"]`);
+      if (btn) btn.classList.add('active');
+    }
+
+    // --- HELP ---
+    // One page per tab; ❓ Help opens on the tab being viewed
+    const HELP_PAGES = [
+      { tab: 'calculator', label: '🧮 Calculator', html: `
+        <p class="help-intro">Already raising a Tama? Copy what your device shows and see what it will grow into.</p>
+        <h4>Your Paradise</h4>
+        <ul>
+          <li>Pick your <b>Paradise Version</b> (the shell) and the <b>Field</b> your Baby lives in. Only that version's fields are listed.</li>
+          <li><b>Eyes / Color Override</b> previews the Tama with another Tama's eyes or another color, for example a baby you bred. <b>Reset to Default</b> clears them.</li>
+        </ul>
+        <h4>Current Stage</h4>
+        <ul>
+          <li>Pick the stage your Tama is in: Baby, Kid, Young or Adult. The box below says what it is now, what it grows into next, and the whole line.</li>
+          <li>On the <b>Adult</b> stage, <b>Add to Family Tree</b> saves it to one of your trees.</li>
+        </ul>
+        <h4>Your Tama Cells</h4>
+        <ul>
+          <li><b>Food Cells</b> (Kid stage): how many cells of each food type. The type with the most sets the diet; none or a tie is indeterminate.</li>
+          <li><b>Care Cells</b> (Kid and Young stages): whether Fullness and Happiness are both at max, and how many care mistakes.</li>
+          <li><b>Connections</b> (Young stage): connecting with 2 different other Paradise versions can unlock your version's secret Tama.</li>
+          <li>Boxes outside the chosen stage are greyed out.</li>
+        </ul>` },
+      { tab: 'step-by-step', label: '📈 Step-by-Step', html: `
+        <p class="help-intro">Know which Adult you want? Get a stage-by-stage guide to raise it.</p>
+        <h4>Tama Selector</h4>
+        <ul>
+          <li><b>Select Target Adult Tama</b>: the Adult you want. Lab-only Tamas can't be raised, so they aren't listed.</li>
+          <li><b>Eyes / Color Override</b> previews it with another Tama's eyes or another color. <b>Reset to Default</b> clears them.</li>
+        </ul>
+        <h4>Paths</h4>
+        <ul>
+          <li>Each button is one way to raise that Tama, drawn on the field its Baby lives in. Pick the one you want to follow.</li>
+        </ul>
+        <h4>Current Stage</h4>
+        <ul>
+          <li>Step through Baby, Kid, Young and Adult to see what to do at each stage: the field, the foods to feed and the care needed.</li>
+          <li>On the <b>Adult</b> stage, <b>Add to Family Tree</b> saves it to one of your trees.</li>
+        </ul>
+        <h4>On a phone</h4>
+        <ul><li>Use the two buttons at the top to switch between <b>Tama &amp; Path</b> and <b>Preview &amp; Stage</b>.</li></ul>` },
+      { tab: 'gene-mixer', label: '🧬 Gene Mixer', html: `
+        <p class="help-intro">See what babies two Adults can have together.</p>
+        <h4>Parents</h4>
+        <ul>
+          <li>Pick <b>Parent 1</b> and <b>Parent 2</b>. Any breedable Adult works, and both can be the same species.</li>
+          <li>A parent that was bred itself may carry other eyes or another color. Set them with its <b>Eyes / Color Override</b>; <b>Passes on</b> shows what it gives its babies.</li>
+          <li><b>✖ Clear</b> on a parent empties it.</li>
+        </ul>
+        <h4>Mixing</h4>
+        <ul>
+          <li>Press <b>Mix Genes!</b> to see the possible babies. Each baby takes its eyes from one parent and its color from one parent, so there are up to 4 (look-alikes are shown once).</li>
+          <li>Changing a parent hides the babies until you mix again.</li>
+          <li><b>Use this baby in</b> Step-by-Step or Calculator copies its eyes and color into that tab's overrides.</li>
+        </ul>` },
+      { tab: 'family-tree', label: '🌳 Family Tree', html: `
+        <p class="help-intro">Keep a record of your Tamas and how they're related. Trees are saved in this browser.</p>
+        <h4>Trees</h4>
+        <ul>
+          <li>Switch trees with the tabs at the top (a drop-down on a phone). <b>New Tree</b> makes another one.</li>
+          <li><b>Choose Shell</b> sets the tree's Paradise version and its background.</li>
+          <li><b>Export</b> saves the tree as a file and <b>Import</b> loads one back: use them to keep a backup or move trees to another device.</li>
+          <li><b>Rename</b> and <b>Delete</b> change the tree you're viewing.</li>
+        </ul>
+        <h4>Adding Tamas</h4>
+        <ul>
+          <li><b>New Tama</b> adds one by hand, or use <b>Add to Family Tree</b> on the Adult stage of Step-by-Step or the Calculator.</li>
+          <li><b>New Branch</b> adds an empty column. Move a branch with <b>◀ ▶</b>, and delete one with <b>✕</b> (any Tamas in it are removed too).</li>
+        </ul>
+        <h4>Working with a Tama</h4>
+        <ul>
+          <li>Click a Tama to select it. <b>🖌️</b> edits it (nickname, field, eyes, color).</li>
+          <li>Each row is a generation. <b>🍼</b> makes it the child of a Tama or a pair on the row directly above it, and <b>🫂</b> pairs it with a Tama on the same row. These only show when there is a Tama to do it with. Click the other Tama to finish; press Escape to cancel.</li>
+          <li>Partners always stay on the same row, and a child always sits on the row right under its parents. Moving a Tama up or down moves everything linked to it, and pushes any Tama in the way.</li>
+          <li><b>🧬</b> sends it to the Gene Mixer as a parent, and <b>💕</b> between a pair shows their possible babies there.</li>
+          <li><b>↕️</b> moves it up or down its branch, <b>🔀</b> moves it to another branch, <b>📋</b> copies it into any tree, and <b>✂️</b> breaks all its links, leaving it where it is.</li>
+        </ul>` }
+    ];
+
+    function openHelp(tab) {
+      const active = document.querySelector('.tab-content.active');
+      showHelpPage(tab || (active && active.id));
+      document.getElementById('helpDialog').style.display = 'flex';
+      document.addEventListener('keydown', helpKeydown, true);
+    }
+
+    function closeHelp() {
+      document.getElementById('helpDialog').style.display = 'none';
+      document.removeEventListener('keydown', helpKeydown, true);
+    }
+
+    function helpKeydown(e) {
+      if (e.key === 'Escape') { e.stopPropagation(); closeHelp(); }
+    }
+
+    function showHelpPage(tab) {
+      const page = HELP_PAGES.find(p => p.tab === tab) || HELP_PAGES[0];
+      const bar = document.getElementById('helpTabs');
+      bar.innerHTML = '';
+      HELP_PAGES.forEach(p => {
+        const chip = document.createElement('button');
+        chip.className = 'filter-chip' + (p === page ? ' active' : '');
+        chip.textContent = p.label;
+        chip.onclick = () => showHelpPage(p.tab);
+        bar.appendChild(chip);
+      });
+      const body = document.getElementById('helpBody');
+      body.innerHTML = page.html;
+      body.scrollTop = 0;
     }
 
     // --- DEBUG LOGIC ---
@@ -1845,8 +2062,7 @@
         grid.appendChild(defaultCard);
       }
 
-      let filtered = modalFilterList.filter(t => t.name.toLowerCase().includes(searchTerm)
-        && (modalOnly || matchesFieldFilter(t.id)));
+      let filtered = visibleModalTamas(searchTerm);
 
       filtered.sort((a, b) => {
         return isSortAscending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
@@ -1878,6 +2094,24 @@
         card.onclick = () => selectTama(tama.id);
         grid.appendChild(card);
       });
+    }
+
+    // Tamas the grid shows: the current list narrowed by the search box and the field filter
+    function visibleModalTamas(searchTerm = document.getElementById('tamaSearchInput').value.toLowerCase()) {
+      return modalFilterList.filter(t => t.name.toLowerCase().includes(searchTerm)
+        && (modalOnly || matchesFieldFilter(t.id)));
+    }
+
+    // Random button: picks one of the options currently shown (never "Default"),
+    // preferring one other than the current selection
+    function pickRandom() {
+      const ctx = MODAL_CONTEXTS[modalContext];
+      const pool = ctx.colorPicker ? Object.keys(TAMA_COLORS) : visibleModalTamas().map(t => t.id);
+      if (!pool.length) return;
+      const current = ctx.get();
+      const others = pool.filter(v => v !== current);
+      const choices = others.length ? others : pool;
+      selectTama(choices[Math.floor(Math.random() * choices.length)]);
     }
 
     // Color picker: the Tama's own color first, then every color in TAMA_COLORS
@@ -2008,12 +2242,37 @@
       }
     }
 
+    // The parents as they were when Mix Genes was last pressed (null: not mixed yet).
+    // Changing a parent afterwards hides the babies until Mix Genes is pressed again.
+    let geneMixedKey = null;
+    const geneParentsKey = () => JSON.stringify([geneState.a, geneState.b]);
+    const geneReady = () => !!(geneState.a.id && geneState.b.id);
+
+    function mixGenes() {
+      if (!geneReady()) return;
+      geneMixedKey = geneParentsKey();
+      renderGeneMixer();
+      document.querySelector('.gene-results-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     function renderGeneResults() {
       const box = document.getElementById('geneResults');
       box.innerHTML = '';
       const { a, b } = geneState;
-      if (!a.id || !b.id) {
-        box.innerHTML = '<div class="gene-placeholder">Pick two parents to see the possible babies.</div>';
+      const ready = geneReady();
+      const mixed = ready && geneMixedKey === geneParentsKey();
+      const mixBtn = document.getElementById('geneMixBtn');
+      mixBtn.disabled = !ready || mixed;
+      document.getElementById('geneMixHint').textContent = !ready ? 'Pick both parents first.'
+        : mixed ? 'Change a parent to mix again.' : '';
+      if (!ready) {
+        box.innerHTML = '<div class="gene-placeholder">Pick two parents, then press Mix Genes to see the possible babies.</div>';
+        return;
+      }
+      if (!mixed) {
+        box.innerHTML = geneMixedKey
+          ? '<div class="gene-placeholder">The parents changed. Press Mix Genes to see the new babies.</div>'
+          : '<div class="gene-placeholder">Press Mix Genes to see the possible babies.</div>';
         return;
       }
       const ga = parentGenes(a), gb = parentGenes(b);
@@ -2037,11 +2296,17 @@
             <div>👀 Eyes: <b>${tamaName(eyesId)}</b> <span class="gene-from">(${eyesFrom})</span></div>
             <div>🎨 Color: ${colorSwatch(colorHex)} <b>${colorLabel(colorKey)}</b> <span class="gene-from">(${colorFrom})</span></div>`;
           card.appendChild(info);
-          const btn = document.createElement('button');
-          btn.className = 'pixel-btn gene-use-btn';
-          btn.textContent = 'Use in Step-by-Step ➔';
-          btn.onclick = () => useGeneResult(eyesId, colorKey);
-          card.appendChild(btn);
+          const use = document.createElement('div');
+          use.className = 'gene-use';
+          use.innerHTML = '<div class="gene-use-label">Use this baby in:</div>';
+          [['step-by-step', '📈 Step-by-Step'], ['calculator', '🧮 Calculator']].forEach(([target, text]) => {
+            const btn = document.createElement('button');
+            btn.className = 'pixel-btn gene-use-btn';
+            btn.textContent = text;
+            btn.onclick = () => useGeneResult(eyesId, colorKey, target);
+            use.appendChild(btn);
+          });
+          card.appendChild(use);
           box.appendChild(card);
         });
       });
@@ -2051,13 +2316,11 @@
       renderGeneParent('a', 'Parent 1');
       renderGeneParent('b', 'Parent 2');
       renderGeneResults();
-      const empty = p => !p.id && p.eyes === 'default' && p.color === 'default';
-      document.getElementById('geneClearBtn').disabled = empty(geneState.a) && empty(geneState.b);
     }
 
     const emptyGeneParent = () => ({ id: null, eyes: 'default', color: 'default' });
 
-    // 🧹 / ✖: clear both parents, or just one ('a' / 'b')
+    // ✖: clear one parent ('a' / 'b'), or both when no key is given
     function clearGeneParents(key) {
       (key ? [key] : ['a', 'b']).forEach(k => { geneState[k] = emptyGeneParent(); });
       renderGeneMixer();
@@ -2075,15 +2338,16 @@
       const key = choice === 'alt' ? 'a' : 'b';
       geneState[key] = { id: m.tama, eyes: m.eyes, color: m.color };
       renderGeneMixer();
-      openTab('gene-mixer', document.querySelectorAll('.tab-btn')[1]);
+      openTab('gene-mixer');
     }
 
-    // Copy a baby's eyes/color into the Step-by-Step overrides; the Gene Mixer picks stay as they are
-    function useGeneResult(eyesId, colorKey) {
-      setStepOverride('eyes', eyesId);
-      setStepOverride('color', colorKey);
-      openTab('step-by-step', document.querySelector('.tab-btn'));
-      showMobileSection('progress');
+    // Copy a baby's eyes/color into the Step-by-Step or Calculator overrides; the Gene Mixer picks stay as they are
+    function useGeneResult(eyesId, colorKey, target = 'step-by-step') {
+      const setOverride = target === 'calculator' ? setCalcOverride : setStepOverride;
+      setOverride('eyes', eyesId);
+      setOverride('color', colorKey);
+      openTab(target);
+      showMobileSection('progress', document.getElementById(target));
     }
 
     // --- FAMILY TREE ---
@@ -2137,17 +2401,41 @@
       m.row = freeRow(tree, lineId, from, m.id);
     }
 
-    // Would `m` sitting on row r keep all its parents above it and its child below it?
-    const rowOk = (tree, m, r) => m.parents.every(p => memberById(tree, p).row < r) && childrenOf(tree, m.id).every(k => k.row > r);
-
     // Children never sit above (or level with) their parents: move `m` down to at least minRow
-    // in its branch, and its child after it
+    // in its branch, and its child after it. Partners share a row (a generation), so its partner moves with it.
     function pushBelow(tree, m, minRow) {
       if (m.row >= minRow) return;
-      m.row = freeRow(tree, m.line, minRow, m.id);
-      childrenOf(tree, m.id).forEach(k => pushBelow(tree, k, m.row + 1));
+      const unit = [m, m.partner && memberById(tree, m.partner)].filter(Boolean);
+      const ids = unit.map(u => u.id);
+      let r = minRow;
+      while (unit.some(u => tree.members.some(k => k.line === u.line && k.row === r && !ids.includes(k.id)))) r++;
+      unit.forEach(u => { u.row = r; });
+      unit.forEach(u => childrenOf(tree, u.id).forEach(k => pushBelow(tree, k, r + 1)));
     }
+
     const belowParents = (tree, m) => (m.parents.length ? Math.max(...m.parents.map(p => memberById(tree, p).row)) + 1 : 0);
+
+    // Older saves let a child sit any number of rows under its parents: lift each one (with its partner)
+    // to the row right under its parents, top to bottom. If that slot is taken, or its partner's own parents
+    // disagree, the child is unlinked from its parents instead (it stays in the tree).
+    function settleGenerations(tree) {
+      for (let pass = 0; pass <= tree.members.length; pass++) {
+        let changed = false;
+        tree.members.slice().sort((a, b) => a.row - b.row).forEach(m => {
+          if (!m.parents.length) return;
+          const want = belowParents(tree, m);
+          if (m.row === want) return;
+          const unit = [m, m.partner && memberById(tree, m.partner)].filter(Boolean);
+          const ids = unit.map(u => u.id);
+          const partnerOk = unit.every(u => !u.parents.length || belowParents(tree, u) === want);
+          const free = unit.every(u => !tree.members.some(k => k.line === u.line && k.row === want && !ids.includes(k.id)));
+          if (partnerOk && free && want < m.row) unit.forEach(u => { u.row = want; });
+          else m.parents = [];
+          changed = true;
+        });
+        if (!changed) break;
+      }
+    }
 
     // Remove the given branches if no Tama sits on them anymore (e.g. the one a Tama just left)
     function dropEmptyLines(tree, lineIds) {
@@ -2195,6 +2483,16 @@
         if (k.parents.some(p => hasChild.has(p))) k.parents = [];
         else k.parents.forEach(p => hasChild.add(p));
       });
+      // A child of one Tama that has since been paired becomes the pair's child (older saves),
+      // unless the partner already has a child of its own or the child is lab-only: then it is unlinked
+      tree.members.forEach(k => {
+        if (k.parents.length !== 1) return;
+        const par = memberById(tree, k.parents[0]);
+        const other = par.partner && memberById(tree, par.partner);
+        if (!other) return;
+        const otherHasChild = tree.members.some(c => c !== k && c.parents.includes(other.id));
+        k.parents = otherHasChild || isLabOnly(k.tama) ? [] : [par.id, other.id];
+      });
       // Every member sits on a line: its parent's or partner's line if it has none, otherwise a new one
       const lineIds = () => new Set(tree.lines.map(l => l.id));
       for (let pass = 0; pass < 2; pass++) {
@@ -2223,6 +2521,12 @@
       });
       // Then make sure every child sits below its parents
       tree.members.slice().sort((a, b) => gen[a.id] - gen[b.id]).forEach(m => pushBelow(tree, m, belowParents(tree, m)));
+      // Partners share a row: older saves could pair Tamas on different rows, so the higher one moves down
+      tree.members.forEach(m => {
+        const p = m.partner && memberById(tree, m.partner);
+        if (p && p.row !== m.row) pushBelow(tree, m.row < p.row ? m : p, Math.max(m.row, p.row));
+      });
+      settleGenerations(tree);
       return tree;
     }
 
@@ -2348,7 +2652,7 @@
         addTree(String(data.name || file.name.replace(/\.json$/i, '')).slice(0, 40), members, lines, data.shell);
         resetTreeUI();
         renderFamilyTree();
-        if (skipped) alert(`Imported, but ${skipped} Tama(s) were skipped because they aren't in this calculator.`);
+        if (skipped) alert(`Imported, but ${skipped} Tama(s) were skipped because they aren't in Paradise Planner.`);
       }).catch(err => alert(`Couldn't import that file: ${err.message}`));
     }
 
@@ -2526,7 +2830,7 @@
       renderFamilyTree();
     }
 
-    // ✂️ Unlink: detach a Tama from its partner, its parents and its children, and put it on a new branch.
+    // ✂️ Unlink: detach a Tama from its partner, its parents and its children. It stays in its slot.
     // Children it shared with a partner stay linked to that partner.
     function unlinkMember(id) {
       const tree = currentTree();
@@ -2540,9 +2844,6 @@
       m.partner = null;
       m.parents = [];
       kids.forEach(k => { k.parents = k.parents.filter(p => p !== id); });
-      const oldLine = m.line;
-      placeInLine(tree, m, newLine(tree).id, m.row); // same row, on a new branch
-      dropEmptyLines(tree, [oldLine]);
       treeSelectedId = id;
       treeMoveId = treeBranchMenuId = null;
       saveTrees();
@@ -2568,14 +2869,20 @@
       const from = memberById(tree, fromId), target = memberById(tree, targetId);
       if (!from || !target || fromId === targetId) return false;
       if (mode === 'pair') {
-        return canBreed(from) && canBreed(target) && !from.partner && !target.partner && !isAncestor(tree, fromId, targetId) && !isAncestor(tree, targetId, fromId);
+        // Partners are the same generation: same row only. If one of them already has a child, it
+        // becomes the pair's child, so at most one of them may have one, and it can't be lab-only.
+        if (!canBreed(from) || !canBreed(target) || from.partner || target.partner || from.row !== target.row) return false;
+        if (isAncestor(tree, fromId, targetId) || isAncestor(tree, targetId, fromId)) return false;
+        const kids = [...childrenOf(tree, fromId), ...childrenOf(tree, targetId)];
+        return kids.length <= 1 && !kids.some(k => isLabOnly(k.tama));
       }
-      // child: `from` becomes the child of `target` (or of target's pair); the parents must be breedable
-      // and childless (a Tama has at most one child). Lab-only Tamas can't be born from a pair (a solo parent is fine).
+      // child: `from` becomes the child of `target` (or of target's pair); the parents must sit on the row
+      // right above it (the previous generation), be breedable and childless (a Tama has at most one child).
+      // Lab-only Tamas can't be born from a pair (a solo parent is fine).
       if (from.parents.length) return false;
       if (isLabOnly(from.tama) && target.partner) return false;
       return parentSetOf(tree, target).every(p => p !== fromId && canBreed(memberById(tree, p)) && !isAncestor(tree, fromId, p)
-        && !tree.members.some(k => k.parents.includes(p)));
+        && memberById(tree, p).row === from.row - 1 && !tree.members.some(k => k.parents.includes(p)));
     }
 
     function startConnect(fromId, mode) {
@@ -2589,13 +2896,15 @@
       const { fromId, mode } = treeConnect;
       if (!canConnect(tree, fromId, targetId, mode)) return;
       const from = memberById(tree, fromId), target = memberById(tree, targetId);
-      if (mode === 'pair') { // partners can sit anywhere
+      if (mode === 'pair') { // partners sit on the same row (checked by canConnect)
         from.partner = target.id;
         target.partner = from.id;
+        // A child either of them already had now belongs to the pair, so its parents match
+        const kids = [[from, target], [target, from]].flatMap(([par, other]) => childrenOf(tree, par.id).map(k => [k, par, other]));
+        kids.forEach(([k, par, other]) => { k.parents = [par.id, other.id]; }); // its own parent stays first
       } else {
         from.parents = parentSetOf(tree, target);
         from.eyes = resolveEyes(memberById(tree, from.parents[0])); // a new child starts with its first parent's eyes
-        pushBelow(tree, from, belowParents(tree, from)); // a child drops below its parents if it was higher
       }
       treeConnect = null;
       treeSelectedId = fromId;
@@ -2603,31 +2912,51 @@
       renderFamilyTree();
     }
 
-    // ↕️ ▲ ▼: can a Tama move one row up or down its branch? A Tama already in that slot swaps places;
-    // children stay below their parents, and the grid grows at most one row past its lowest Tama.
-    function canMoveRow(tree, m, dir) {
-      const r = m.row + dir;
-      if (r < 0) return false;
-      if (dir > 0) {
-        const others = tree.members.filter(k => k.id !== m.id);
-        if (r > (others.length ? Math.max(...others.map(k => k.row)) + 1 : 0)) return false;
+    // ↕️ ▲ ▼: moving a Tama one row up or down. Everything linked to it (partner, parents, children, and
+    // their links in turn) moves with it, so generations stay one row apart. A Tama in the way, with its own
+    // family, is pushed the same way, and so on down (or up) the grid.
+    function familyOf(tree, m) {
+      const seen = new Set([m.id]);
+      const queue = [m];
+      while (queue.length) {
+        const k = queue.shift();
+        [k.partner, ...k.parents, ...childrenOf(tree, k.id).map(c => c.id)].forEach(id => {
+          if (id && !seen.has(id)) { seen.add(id); queue.push(memberById(tree, id)); }
+        });
       }
-      const other = occupant(tree, m.line, r, m.id);
-      const old = m.row;
-      m.row = r; if (other) other.row = old; // try the swap
-      const ok = rowOk(tree, m, r) && (!other || rowOk(tree, other, old));
-      m.row = old; if (other) other.row = r;
-      return ok;
+      return seen;
+    }
+
+    // Every Tama that moves: the family, plus whatever sits in a slot it moves into (with that one's family)
+    function rowMoveSet(tree, m, dir) {
+      const moving = familyOf(tree, m);
+      let grew = true;
+      while (grew) {
+        grew = false;
+        tree.members.filter(k => moving.has(k.id)).forEach(k => {
+          const o = occupant(tree, k.line, k.row + dir, k.id);
+          if (o && !moving.has(o.id)) { familyOf(tree, o).forEach(id => moving.add(id)); grew = true; }
+        });
+      }
+      return moving;
+    }
+
+    // Up: nothing that moves (pushed Tamas included) may go past the top row.
+    // Down: the grid grows at most one row past the Tamas that stay put.
+    function canMoveRow(tree, m, dir) {
+      const moving = rowMoveSet(tree, m, dir);
+      const rows = tree.members.filter(k => moving.has(k.id)).map(k => k.row);
+      if (dir < 0) return Math.min(...rows) > 0;
+      const others = tree.members.filter(k => !moving.has(k.id));
+      return Math.min(...rows) + 1 <= (others.length ? Math.max(...others.map(k => k.row)) + 1 : 0);
     }
 
     function moveMemberRow(id, dir) {
       const tree = currentTree();
       const m = memberById(tree, id);
       if (!canMoveRow(tree, m, dir)) return;
-      const r = m.row + dir;
-      const other = occupant(tree, m.line, r, m.id);
-      if (other) other.row = m.row;
-      m.row = r;
+      const moving = rowMoveSet(tree, m, dir);
+      tree.members.forEach(k => { if (moving.has(k.id)) k.row += dir; });
       saveTrees();
       renderFamilyTree();
     }
@@ -2635,16 +2964,13 @@
     // 🔀: can a Tama go to another branch (an existing one, or a new one when it isn't alone already)?
     const canChangeLine = (tree, m) => tree.lines.length > 1 || tree.members.some(k => k.line === m.line && k.id !== m.id);
 
-    // The row a Tama would take in another branch: its own row if free, else the nearest free one
-    // below (then above) that still keeps it under its parents and over its child; null if none
+    // The row a Tama would take in another branch: a linked Tama keeps its generation (its own row);
+    // an unlinked one takes its own row if free, else the nearest free one below. null if none
     function rowInLine(tree, m, lineId) {
-      const lo = belowParents(tree, m);
-      const kids = childrenOf(tree, m.id);
-      const hi = kids.length ? Math.min(...kids.map(k => k.row)) - 1 : Infinity;
-      const free = r => r >= lo && r <= hi && !occupant(tree, lineId, r, m.id);
-      for (let r = Math.max(m.row, lo); r <= Math.min(hi, m.row + tree.members.length + 1); r++) if (free(r)) return r;
-      for (let r = m.row - 1; r >= lo; r--) if (free(r)) return r;
-      return null;
+      if (hasLinks(tree, m)) return occupant(tree, lineId, m.row, m.id) ? null : m.row;
+      let r = m.row;
+      while (occupant(tree, lineId, r, m.id)) r++;
+      return r;
     }
 
     // Move to another branch ('new' makes one, where its own row is always free)
@@ -2711,9 +3037,9 @@
       renderFamilyTree();
     }
 
+    // Clicking anywhere else closes any open shell / field menu
     document.addEventListener('click', () => {
-      const menu = document.getElementById('shellMenu');
-      if (menu) menu.classList.remove('open');
+      document.querySelectorAll('.shell-menu.open').forEach(m => m.classList.remove('open'));
     });
 
     // In-page confirmation dialog: resolves true on confirm, false on cancel / ✖ / Escape / clicking outside
@@ -2771,13 +3097,29 @@
       renderFamilyTree();
     }
 
+    // ✕: delete a branch. A branch with Tamas takes them with it (after a warning), and their links to
+    // Tamas in other branches are removed; a pair's child keeps its other parent. The last branch can
+    // only go if it has Tamas.
     async function deleteTreeLine(lineId) {
       const tree = currentTree();
-      if (tree.members.some(m => m.line === lineId) || tree.lines.length <= 1) return;
       const line = tree.lines.find(l => l.id === lineId);
-      if (!(await confirmDialog('Delete Branch', `Delete "${line.name}"? This can't be undone.`, '🗑 Delete'))) return;
-      if (tree !== currentTree() || tree.members.some(m => m.line === lineId)) return; // changed while asking
+      if (!line) return;
+      const count = tree.members.filter(m => m.line === lineId).length;
+      if (!count && tree.lines.length <= 1) return;
+      const message = count
+        ? `Delete "${line.name}" and the ${count} Tama${count === 1 ? '' : 's'} in it?
+Their links to Tamas in other branches are removed too. This can't be undone.`
+        : `Delete "${line.name}"? This can't be undone.`;
+      if (!(await confirmDialog('Delete Branch', message, '🗑 Delete'))) return;
+      if (tree !== currentTree() || !tree.lines.some(l => l.id === lineId)) return; // changed while asking
+      const gone = new Set(tree.members.filter(m => m.line === lineId).map(m => m.id));
+      tree.members = tree.members.filter(m => !gone.has(m.id));
+      tree.members.forEach(m => {
+        if (gone.has(m.partner)) m.partner = null;
+        m.parents = m.parents.filter(p => !gone.has(p));
+      });
       tree.lines = tree.lines.filter(l => l.id !== lineId);
+      resetTreeUI();
       saveTrees();
       renderFamilyTree();
     }
@@ -2788,7 +3130,7 @@
 
     // --- Layout: a grid; branches are the columns (left to right), each Tama sits in a row slot (top to bottom).
     // Rows line up across branches, so Tamas on different branches can share a row.
-    const TREE = { W: 150, H: 196, COL_W: 190, COL_GAP: 26, ROW_GAP: 64, HEADER: 50, BOTTOM: 56, PAD: 16, MIN_W: 320 };
+    const TREE = { W: 150, H: 208, COL_W: 190, COL_GAP: 26, ROW_GAP: 64, HEADER: 88, BOTTOM: 56, PAD: 16, MIN_W: 320 };
 
     // A pair shares a generation; a child is one generation below its parents
     function computeGenerations(tree) {
@@ -2832,6 +3174,28 @@
         tab.onclick = () => selectTree(t.id);
         bar.appendChild(tab);
       });
+      renderTreePicker();
+    }
+
+    // Phone drop-down: the same trees as the tabs, each with its Tama count
+    function renderTreePicker() {
+      const current = treeStore.trees.find(t => t.id === treeStore.selectedId);
+      const btn = document.getElementById('treePickerBtn');
+      btn.innerHTML = '<span></span><span class="tree-count"></span>';
+      btn.firstChild.textContent = current ? current.name : 'No trees';
+      btn.lastChild.textContent = current ? current.members.length : 0;
+
+      const menu = document.getElementById('treePickerMenu');
+      menu.innerHTML = '';
+      treeStore.trees.forEach(t => {
+        const opt = document.createElement('button');
+        opt.className = 'shell-option' + (t.id === treeStore.selectedId ? ' active' : '');
+        opt.innerHTML = '<span></span><span class="tree-count"></span>';
+        opt.firstChild.textContent = t.name;
+        opt.lastChild.textContent = t.members.length;
+        opt.onclick = e => { e.stopPropagation(); menu.classList.remove('open'); selectTree(t.id); };
+        menu.appendChild(opt);
+      });
     }
 
     function makeTreeButton(cls, text, title, onClick, disabled) {
@@ -2867,8 +3231,8 @@
       if (treeConnect) {
         const from = memberById(tree, treeConnect.fromId);
         banner.innerHTML = treeConnect.mode === 'pair'
-          ? '🫂 Click a highlighted solo Tama to pair it with <b></b>. <button class="modal-btn">Cancel</button>'
-          : '🍼 Click a highlighted Tama or pair to make <b></b> their child. <button class="modal-btn">Cancel</button>';
+          ? '🫂 Click a highlighted solo Tama on the same row to pair it with <b></b>. <button class="modal-btn">Cancel</button>'
+          : '🍼 Click a highlighted Tama or pair on the row above to make <b></b> their child. <button class="modal-btn">Cancel</button>';
         banner.querySelector('b').textContent = memberName(from);
         banner.querySelector('button').onclick = () => { treeConnect = null; renderFamilyTree(); };
         banner.style.display = 'flex';
@@ -2897,16 +3261,20 @@
         const group = document.createElement('div');
         group.className = 'tree-line-group';
         header.appendChild(group);
-        group.appendChild(makeTreeButton('tree-line-move', '◀', 'Move this branch left', () => moveTreeLine(line.id, -1), i === 0));
         const name = document.createElement('button');
         name.className = 'tree-line-name';
         name.textContent = line.name;
         name.title = 'Rename this branch';
         name.onclick = e => { e.stopPropagation(); renameTreeLine(line.id); };
         group.appendChild(name);
-        group.appendChild(makeTreeButton('tree-line-move', '▶', 'Move this branch right', () => moveTreeLine(line.id, 1), i === tree.lines.length - 1));
-        if (!tree.members.some(m => m.line === line.id) && tree.lines.length > 1) {
-          group.appendChild(makeTreeButton('tree-line-delete', '✕', 'Delete this empty branch', () => deleteTreeLine(line.id)));
+        const buttons = document.createElement('div');
+        buttons.className = 'tree-line-buttons';
+        group.appendChild(buttons);
+        buttons.appendChild(makeTreeButton('tree-line-move', '◀', 'Move this branch left', () => moveTreeLine(line.id, -1), i === 0));
+        buttons.appendChild(makeTreeButton('tree-line-move', '▶', 'Move this branch right', () => moveTreeLine(line.id, 1), i === tree.lines.length - 1));
+        const lineCount = tree.members.filter(m => m.line === line.id).length;
+        if (lineCount || tree.lines.length > 1) {
+          buttons.appendChild(makeTreeButton('tree-line-delete', '✕', lineCount ? 'Delete this branch and its Tamas' : 'Delete this empty branch', () => deleteTreeLine(line.id)));
         }
         col.appendChild(header);
         stage.appendChild(col);
@@ -2999,8 +3367,10 @@
         if (!treeConnect) {
           const actions = document.createElement('div');
           actions.className = 'tree-actions';
-          if (!m.parents.length) actions.appendChild(makeTreeButton('tree-action', '🍼', 'Make this a child of a solo Tama or a pair', () => startConnect(m.id, 'child')));
-          if (!m.partner && canBreed(m)) actions.appendChild(makeTreeButton('tree-action', '🫂', 'Pair with another solo Tama', () => startConnect(m.id, 'pair')));
+          // 🍼 / 🫂 only when some Tama in the tree could take part
+          const hasTarget = mode => tree.members.some(t => canConnect(tree, m.id, t.id, mode));
+          if (hasTarget('child')) actions.appendChild(makeTreeButton('tree-action', '🍼', 'Make this a child of a solo Tama or a pair on the row above', () => startConnect(m.id, 'child')));
+          if (hasTarget('pair')) actions.appendChild(makeTreeButton('tree-action', '🫂', 'Pair with a solo Tama on the same row', () => startConnect(m.id, 'pair')));
           if (canBreed(m)) actions.appendChild(makeTreeButton('tree-action', '🧬', 'Send to the Gene Mixer as a parent', () => sendMemberToGeneMixer(m.id)));
           if (canMoveRow(tree, m, -1) || canMoveRow(tree, m, 1)) {
             actions.appendChild(makeTreeButton('tree-action' + (treeMoveId === m.id ? ' active' : ''), '↕️', 'Move up or down this branch',
@@ -3011,7 +3381,7 @@
               () => { treeBranchMenuId = treeBranchMenuId === m.id ? null : m.id; treeMoveId = null; treeSelectedId = m.id; renderFamilyTree(); }));
           }
           actions.appendChild(makeTreeButton('tree-action', '📋', 'Duplicate this Tama into a tree', () => duplicateMember(m.id)));
-          if (hasLinks(tree, m)) actions.appendChild(makeTreeButton('tree-action unlink', '✂️', 'Unlink this Tama and move it to a new branch', () => unlinkMember(m.id)));
+          if (hasLinks(tree, m)) actions.appendChild(makeTreeButton('tree-action unlink', '✂️', 'Unlink this Tama (it stays where it is)', () => unlinkMember(m.id)));
           if (actions.children.length) box.appendChild(actions);
 
           // 🔀 menu: every other branch, or a new one (only when this Tama shares its branch)
@@ -3022,9 +3392,9 @@
             label.className = 'tree-branch-menu-label';
             label.textContent = 'Move to branch:';
             menu.appendChild(label);
-            tree.lines.filter(l => l.id !== m.line).forEach(l => { // greyed out when no slot there keeps it between its parents and child
+            tree.lines.filter(l => l.id !== m.line).forEach(l => { // greyed out when a linked Tama's row is taken there
               const blocked = rowInLine(tree, m, l.id) === null;
-              menu.appendChild(makeTreeButton('tree-branch-option', l.name, blocked ? `No room in ${l.name} between its parents and its child` : `Move to ${l.name}`,
+              menu.appendChild(makeTreeButton('tree-branch-option', l.name, blocked ? `No room on this row in ${l.name}` : `Move to ${l.name}`,
                 () => moveMemberToLine(m.id, l.id), blocked));
             });
             if (tree.members.some(k => k.line === m.line && k.id !== m.id)) {
@@ -3062,7 +3432,7 @@
       geneState.a = { id: a.tama, eyes: a.eyes, color: a.color };
       geneState.b = { id: b.tama, eyes: b.eyes, color: b.color };
       renderGeneMixer();
-      openTab('gene-mixer', document.querySelectorAll('.tab-btn')[1]);
+      openTab('gene-mixer');
     }
 
     // --- Step-by-Step: Add to Tree ---
@@ -3074,9 +3444,9 @@
     }
 
     let addToTreeId = null; // tree picked in the Add to Family Tree dialog, waiting for a branch choice
-    let addToTreeSource = null; // a tree member being duplicated (null: the Step-by-Step Tama)
+    let addToTreeSource = null; // a tree member being duplicated, or the Calculator Adult (null: the Step-by-Step Tama)
 
-    // The Tama the dialog adds: a fresh copy of the duplicated member (no links), or the Step-by-Step Tama
+    // The Tama the dialog adds: a fresh, unlinked copy of the source, or the Step-by-Step Tama
     function pendingTreeMember() {
       if (!addToTreeSource) return currentStepMember(null);
       const s = addToTreeSource;
@@ -3102,9 +3472,10 @@
       document.getElementById('addToTreeBranch').style.display = 'flex';
     }
 
-    function openAddToTreeDialog(source) {
+    // source: a Tama to add ({ tama, eyes, color, field, nickname }); none means the Step-by-Step Tama
+    function openAddToTreeDialog(source, title) {
       addToTreeSource = source && source.tama ? source : null;
-      document.getElementById('addToTreeTitle').textContent = addToTreeSource ? 'Duplicate to Family Tree' : 'Add to Family Tree';
+      document.getElementById('addToTreeTitle').textContent = title || (addToTreeSource ? 'Duplicate to Family Tree' : 'Add to Family Tree');
       const m = pendingTreeMember();
       document.getElementById('addToTreeSummary').textContent =
         `${tamaName(m.tama)} · ${m.field !== null ? FIELD_LABELS[m.field] : 'No field'}` +
@@ -3151,7 +3522,7 @@
       resetTreeUI();
       saveTrees();
       closeAddToTreeDialog();
-      openTab('family-tree', document.querySelectorAll('.tab-btn')[2]);
+      openTab('family-tree');
       renderFamilyTree(member.id);
     }
 
@@ -3353,13 +3724,18 @@
       orange_tropics: [3, 4, 5], white_glacier: [3, 4, 5],
       neon_planets: [6, 7, 8]
     };
-    const paradiseFields = id => PARADISE_FIELDS[id] || FIELD_LABELS.map((_, i) => i);
+    // The version's starting field (its shell's `field`) comes first, then the rest in their usual order
+    function paradiseFields(id) {
+      const fields = PARADISE_FIELDS[id] || FIELD_LABELS.map((_, i) => i);
+      const shell = shellById(id);
+      const start = shell ? fieldNames.indexOf(shell.field) : -1;
+      return fields.includes(start) ? [start, ...fields.filter(f => f !== start)] : fields;
+    }
 
     let calcState = {
       paradise: SHELLS[0].id,
       field: 0,
       stage: 0,
-      mixedFields: false,  // Baby: fewer than 4 of one Field Cell type (Bbmarutchi)
       food: [0, 0, 0],     // Kid: food cells of each of the field's 3 diets
       maxCare: false,      // Kid/Young: 5 of 5 fullness and 5 of 5 happiness
       mistakes: 0,         // Kid/Young: care mistakes
@@ -3413,14 +3789,6 @@
       const babyPath = inField.find(({ path }) => path["0"].tama) || null;
       const line = { baby: babyPath ? tamaIds(babyPath.path["0"].tama)[0] : 'babymarutchi' };
 
-      // Special Baby evolution (Bbmarutchi): a path with a note and no field skips Kid and Young
-      if (calcState.mixedFields) {
-        const special = paths.find(({ path }) => pathField(path) === undefined && path["0"] && path["0"].method && path["0"].method.note);
-        line.special = special ? special.adultId : null;
-        line.adult = line.special;
-        return line;
-      }
-
       const kidPath = inField.find(({ path }) => path["1"].tama);
       line.kid = kidPath ? tamaIds(kidPath.path["1"].tama)[0] : null;
 
@@ -3445,30 +3813,73 @@
       return line;
     }
 
-    // Stages this line goes through (Bbmarutchi skips Kid and Young)
-    const calcStages = () => (calcState.mixedFields ? [0, 3] : [0, 1, 2, 3]);
+    const calcStages = () => [0, 1, 2, 3];
 
     function calcStageTama(line, stage) {
       return [line.baby, line.kid, line.young, line.adult][stage] || null;
     }
 
+    // A new version starts on its own starting field (the first in its list)
     function setCalcParadise(id) {
       calcState.paradise = id;
+      calcState.field = paradiseFields(id)[0];
       fillCalcFields();
       renderCalc();
     }
 
-    // Field picker: only the chosen version's fields (keeps the field when the new version has it)
+    // Opens one drop-down menu (closing any other): the Calculator pickers and the phone tree picker
+    function toggleCalcMenu(menuId, e) {
+      e.stopPropagation();
+      const menu = document.getElementById(menuId);
+      const open = !menu.classList.contains('open');
+      document.querySelectorAll('.shell-menu.open').forEach(m => m.classList.remove('open'));
+      menu.classList.toggle('open', open);
+    }
+
+    // Paradise Version picker: the Family Tree's shell picker (shell icon + name)
+    function renderCalcParadisePicker() {
+      const shell = shellById(calcState.paradise) || SHELLS[0];
+      const btn = document.getElementById('calcParadiseBtn');
+      btn.innerHTML = `<img src="images/shells/${shell.id}.png" alt=""><span></span>`;
+      btn.lastChild.textContent = shell.name;
+
+      const menu = document.getElementById('calcParadiseMenu');
+      menu.innerHTML = '';
+      SHELLS.forEach(s => {
+        const opt = document.createElement('button');
+        opt.className = 'shell-option' + (s.id === shell.id ? ' active' : '');
+        opt.innerHTML = `<img src="images/shells/${s.id}.png" alt=""><span></span>`;
+        opt.lastChild.textContent = s.name;
+        opt.onclick = e => { e.stopPropagation(); menu.classList.remove('open'); setCalcParadise(s.id); };
+        menu.appendChild(opt);
+      });
+    }
+
+    // Field picker: only the chosen version's fields, its starting field first,
+    // each drawn on its field's picture
     function fillCalcFields() {
       const fields = paradiseFields(calcState.paradise);
       if (!fields.includes(calcState.field)) calcState.field = fields[0];
-      const select = document.getElementById('calcFieldSelect');
-      select.innerHTML = '';
-      fields.forEach(i => select.add(new Option(FIELD_LABELS[i], i)));
-      select.value = String(calcState.field);
+      renderCalcParadisePicker();
+
+      const btn = document.getElementById('calcFieldBtn');
+      btn.innerHTML = '<span></span>';
+      btn.firstChild.textContent = FIELD_LABELS[calcState.field];
+      btn.style.setProperty('--field-bg', `url('${fieldImage(calcState.field)}')`);
+
+      const menu = document.getElementById('calcFieldMenu');
+      menu.innerHTML = '';
+      fields.forEach(f => {
+        const opt = document.createElement('button');
+        opt.className = 'field-option' + (f === calcState.field ? ' active' : '');
+        opt.textContent = FIELD_LABELS[f];
+        opt.style.setProperty('--field-bg', `url('${fieldImage(f)}')`);
+        opt.onclick = e => { e.stopPropagation(); menu.classList.remove('open'); setCalcField(f); };
+        menu.appendChild(opt);
+      });
     }
 
-    function setCalcField(field) { calcState.field = field; renderCalc(); }
+    function setCalcField(field) { calcState.field = field; fillCalcFields(); renderCalc(); }
 
     function setCalcStage(stage) {
       calcState.stage = calcStages().includes(stage) ? stage : 0;
@@ -3502,7 +3913,6 @@
 
     function toggleCalc(key) {
       calcState[key] = !calcState[key];
-      if (key === 'mixedFields' && !calcStages().includes(calcState.stage)) calcState.stage = 0;
       renderCalc();
     }
 
@@ -3559,18 +3969,6 @@
       box.innerHTML = '';
       const stage = calcState.stage;
 
-      // Baby: mixed Field Cells
-      const babyLocked = stage !== 0;
-      const fieldGroup = calcGroup('Field Cells', babyLocked ? 'Baby stage only' : '', babyLocked);
-      const fieldKey = fieldNames[calcState.field];
-      const mixedRow = calcRow([makeIcon(ICON_PATHS.field(fieldKey), FIELD_LABELS[calcState.field], true)],
-        'Fewer than 4 of a single Field Cell type?');
-      mixedRow.appendChild(calcToggle('mixedFields', babyLocked));
-      fieldGroup.appendChild(mixedRow);
-      box.appendChild(fieldGroup);
-
-      if (calcState.mixedFields) return; // Bbmarutchi skips the Kid and Young stages
-
       // Kid: food cells of each type, 4 in total
       const foodLocked = stage !== 1;
       const total = calcState.food.reduce((a, b) => a + b, 0);
@@ -3587,7 +3985,7 @@
       const careLocked = stage !== 1 && stage !== 2;
       const careGroup = calcGroup('Care Cells', careLocked ? 'Kid & Young stages only' : '', careLocked);
       const careRow = calcRow([makeIcon(ICON_PATHS.fullness(), 'Fullness', true), makeIcon(ICON_PATHS.happiness(), 'Happiness', true)],
-        'Fullness &amp; Happiness <b>5 / 5</b>?');
+        '<b>Max</b> Fullness &amp; Happiness?');
       careRow.appendChild(calcToggle('maxCare', careLocked));
       careGroup.appendChild(careRow);
       const mistakeRow = calcRow([makeIcon(ICON_PATHS.mistake(), 'Care Mistake', true)], 'Care mistakes');
@@ -3611,7 +4009,7 @@
       container.innerHTML = '';
       const fieldKey = fieldNames[calcState.field];
       FIELD_ANGLES.forEach(a => placeCellIcon(container, ICON_PATHS.field(fieldKey), prettyName(fieldKey), a, INNER_RADIUS));
-      if (calcState.mixedFields || calcState.stage < 1) return;
+      if (calcState.stage < 1) return;
 
       // Food cells fill the 4 diet slots in order
       const diets = FOOD_TABLE[String(calcState.field)] || [];
@@ -3650,9 +4048,7 @@
       const lines = [];
       const fieldLabel = FIELD_LABELS[calcState.field];
       if (stage === 0) {
-        lines.push(calcState.mixedFields
-          ? 'Your Field Cells are <b>mixed</b> (fewer than 4 of a single type).'
-          : `Your Baby lives ${/Planet$/.test(fieldLabel) ? 'on' : 'in'} the <b>${fieldLabel}</b>.`);
+        lines.push(`Your Baby lives ${/Planet$/.test(fieldLabel) ? 'on' : 'in'} the <b>${fieldLabel}</b>.`);
       } else if (stage === 1) {
         const diets = FOOD_TABLE[String(calcState.field)] || [];
         lines.push(line.diet === CALC_INDETERMINATE
@@ -3714,6 +4110,14 @@
       box.appendChild(summary);
     }
 
+    // 🌳: the Calculator's Adult (with its eyes/color overrides and Baby field) into a Family Tree
+    function addCalcAdultToTree() {
+      const adult = calcStageTama(calcLine(), 3);
+      if (calcState.stage !== 3 || !adult || !tamaData[adult]) return;
+      openAddToTreeDialog({ tama: adult, eyes: calcState.eyesOverride, color: calcState.colorOverride,
+        field: calcState.field, nickname: '' }, 'Add to Family Tree');
+    }
+
     function renderCalc() {
       if (!Object.keys(tamaData).length) return;
       const stages = calcStages();
@@ -3732,6 +4136,7 @@
       document.getElementById('calcPreviewField').style.backgroundImage = `url('${fieldImage(calcState.field)}')`;
       const tamaId = calcStageTama(line, calcState.stage);
       const shown = tamaId && tamaData[tamaId] ? tamaId : null;
+      document.getElementById('calcAddToTreeBtn').style.display = calcState.stage === 3 && shown ? '' : 'none';
       document.getElementById('calcTamaName').innerHTML = `Current Tama:<br>${shown ? tamaName(shown) : 'Unknown'}`;
       ['CalcColor', 'CalcBody', 'CalcEyes', 'CalcFace', 'CalcCellEyes'].forEach(id => {
         document.getElementById(id).style.visibility = shown ? '' : 'hidden';
@@ -3752,10 +4157,6 @@
     }
 
     function initCalculator() {
-      const paradise = document.getElementById('calcParadiseSelect');
-      paradise.innerHTML = '';
-      SHELLS.forEach(s => paradise.add(new Option(s.name, s.id)));
-      paradise.value = calcState.paradise;
       fillCalcFields();
       renderCalc();
     }
@@ -3763,56 +4164,87 @@
     window.onload = loadTamaData;
   </script>
 
-  <!-- SOUND EFFECTS: soft chimes modeled on the Paradise's own beeps (same pitches and timing),
-       made by the browser on the fly; no audio files. -->
+  <!-- SOUND EFFECTS: the device's own beeps, recreated from a recording of a real Paradise (files in sounds/). -->
   <script>
     (() => {
-      // Notes are [frequency Hz, length ms]; frequency 0 is a gap. Pitches and lengths come from the device:
-      // every press is one flat B6 beep, confirms climb B6 → C7 → E7 → G7, the dial ticks at ~5 kHz.
-      const B6 = 1976, C7 = 2093, CS7 = 2217, D7 = 2349, AS6 = 1865, A6 = 1760, GS6 = 1661, E7 = 2637, G7 = 3136, G6 = 1568, E6 = 1319;
+      // p = priority: when one click triggers several sounds, only the most important plays.
+      // keep: a plain press, move or back does not cut it off.
       const SOUNDS = {
-        press:   { p: 1, notes: [[B6, 45]] },                                   // any button
-        move:    { p: 2, notes: [[4978, 18], [0, 25], [4978, 18]], vol: 0.6 },  // ▲ ▼ / branch moves
-        back:    { p: 2, notes: [[CS7, 45]] },                                  // cancel, close, clear
-        open:    { p: 3, notes: [[B6, 45], [C7, 45], [E7, 40], [G6, 40]] },    // a menu or dialog opens
-        confirm: { p: 4, notes: [[B6, 48], [C7, 45], [E7, 40], [G7, 50]] },    // pick, save, add
-        cancel:  { p: 4, notes: [[B6, 48], [C7, 45], [E6, 30], [G6, 45]] },    // answered "no"
-        heart:   { p: 5, notes: [[C7, 65], [CS7, 50], [C7, 70]] },             // pairing
-        remove:  { p: 5, notes: [[B6, 45], [0, 10], [B6, 95]] },               // deleting
-        error:   { p: 6, notes: [[B6, 85], [0, 12], [B6, 85], [0, 12], [B6, 45]] }, // not allowed
-        mix:     { p: 6, notes: [[C7, 65], [CS7, 65], [C7, 65], [D7, 60], [CS7, 65], [AS6, 65], [CS7, 65], [B6, 65], [D7, 60], [GS6, 65],
-                                 [A6, 65], [0, 60], [B6, 48], [C7, 45], [E7, 40], [G7, 70]] }, // Gene Mixer shuffling
+        press:   { p: 1, file: 'toggle' },                // any button
+        move:    { p: 2, file: 'toggle', vol: 0.6 },      // ▲ ▼ / branch moves
+        back:    { p: 2, file: 'back' },                  // cancel, close, clear
+        open:    { p: 3, file: 'selected' },              // a menu or dialog opens
+        unlink:  { p: 3, file: 'zoom_out' },              // a link in the tree is undone
+        confirm: { p: 4, file: 'selected' },              // pick, save
+        add:     { p: 4, file: 'selected' },              // a Tama or line added to the tree
+        cancel:  { p: 4, file: 'back' },                  // answered "no"
+        heart:   { p: 5, file: 'success' },               // pairing
+        remove:  { p: 5, file: 'zoom_out' },              // deleting
+        success: { p: 5, file: 'success' },               // a new family tree
+        result:  { p: 5, file: 'evolution' },             // using the Gene Mixer's result
+        error:   { p: 6, file: 'error' },                 // not allowed
+        mix:     { p: 6, file: 'zoom_in' },               // Gene Mixer shuffling
+        welcome: { p: 7, file: 'tama_call', keep: true },    // the site opens
+        intro:   { p: 7, file: 'device_intro', keep: true }, // sound switched back on
       };
-      const PITCH = 0.5;    // everything one octave below the device (same melodies, lower and gentler)
-      const VOLUME = 0.016; // quiet: matches volume 0.05 on sfx-preview.html
+      const VOLUME = 0.12;
       const KEY = 'paradiseCalc.sound';
       let on = localStorage.getItem(KEY) !== 'off';
-      let ctx = null, pending = null;
+      let ctx = null, pending = null, playing = null, welcomed = false, quietUntil = 0;
+      const buffers = {};
+      const stopPlaying = () => { if (playing) { try { playing.stop(); } catch (_) {} playing = null; } };
 
-      function render(name) {
-        if (!on) return;
+      // Load every file once, on the first interaction (browsers only allow audio after one)
+      function load() {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         if (ctx.state === 'suspended') ctx.resume();
-        const s = SOUNDS[name];
-        // Soft style: triangle wave, flat like the device's beep with tiny fades, plus a light echo
-        const out = ctx.createGain(); out.gain.value = VOLUME * (s.vol || 1); out.connect(ctx.destination);
-        const echo = ctx.createDelay(); echo.delayTime.value = 0.09;
-        const fb = ctx.createGain(); fb.gain.value = 0.22;
-        out.connect(echo); echo.connect(fb); fb.connect(echo); echo.connect(ctx.destination);
-        let t = ctx.currentTime + 0.01;
-        for (const [freq, ms] of s.notes) {
-          const len = ms / 1000;
-          if (freq) {
-            const osc = ctx.createOscillator(), env = ctx.createGain();
-            osc.type = 'triangle'; osc.frequency.value = freq * PITCH;
-            env.gain.setValueAtTime(0, t);
-            env.gain.linearRampToValueAtTime(1, t + 0.004);
-            env.gain.setValueAtTime(1, t + len - 0.006);
-            env.gain.linearRampToValueAtTime(0, t + len);
-            osc.connect(env); env.connect(out); osc.start(t); osc.stop(t + len + 0.02);
-          }
-          t += len;
+        for (const { file } of Object.values(SOUNDS)) {
+          buffers[file] = buffers[file] || fetch(`sounds/${file}.wav`)
+            .then(r => r.arrayBuffer())
+            .then(b => new Promise((ok, fail) => ctx.decodeAudioData(b, ok, fail)))
+            .catch(() => { delete buffers[file]; return null; });
         }
+      }
+      function render(name) {
+        if (!on) return;
+        load();
+        const s = SOUNDS[name];
+        buffers[s.file].then(buf => {
+          if (!on) return;
+          // One sound at a time, like the device: a new sound cuts off the one still playing,
+          // except that a plain press, move or back leaves the welcome and intro tunes alone
+          if (s.p <= 2 && ((playing && playing.keep) || Date.now() < quietUntil)) return;
+          stopPlaying();
+          if (!buf) { // fetch is blocked when the page is opened as a local file: fall back to a plain <audio>
+            const a = new Audio(`sounds/${s.file}.wav`); a.volume = Math.min(1, VOLUME * (s.vol || 1));
+            a.play().catch(() => {});
+            const p = playing = { keep: s.keep, stop: () => a.pause() };
+            a.onended = () => { if (playing === p) playing = null; };
+            return;
+          }
+          const src = ctx.createBufferSource(), gain = ctx.createGain();
+          src.buffer = buf; gain.gain.value = VOLUME * (s.vol || 1);
+          src.connect(gain); gain.connect(ctx.destination);
+          const p = playing = { keep: s.keep, stop: () => src.stop() };
+          src.onended = () => { if (playing === p) playing = null; };
+          src.start();
+        });
+      }
+
+      // Opening the site plays tama_call: right away if the browser allows sound before any click,
+      // otherwise on the first click or key press
+      function welcome() {
+        if (welcomed || !on) return;
+        welcomed = true;
+        quietUntil = Date.now() + 500; // the click that started it does not also beep
+        render('welcome');
+      }
+      ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (on) { load(); welcome(); } }, { capture: true, once: true }));
+      if (on) {
+        try {
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'running') welcome();
+        } catch (_) {}
       }
 
       // One click can trigger several sounds (picking a Tama also closes the picker): play only the most important
@@ -3837,17 +4269,19 @@
           return result;
         };
       };
-      ['openModalFor', 'openTreeDialog', 'openAddToTreeDialog'].forEach(f => wrap(f, 'open'));
-      ['closeModal', 'closeTreeDialog', 'closeAddToTreeDialog', 'clearGeneParents', 'resetStepToDefault', 'resetCalcToDefault', 'unlinkMember'].forEach(f => wrap(f, 'back'));
-      ['saveTreeDialog', 'addCurrentToTree', 'useGeneResult', 'createTree', 'addTreeLine'].forEach(f => wrap(f, 'confirm'));
+      ['openModalFor', 'openTreeDialog', 'openAddToTreeDialog', 'openHelp'].forEach(f => wrap(f, 'open'));
+      ['closeHelp', 'closeModal', 'closeTreeDialog', 'closeAddToTreeDialog', 'clearGeneParents', 'resetStepToDefault', 'resetCalcToDefault'].forEach(f => wrap(f, 'back'));
+      wrap('unlinkMember', 'unlink');
+      wrap('saveTreeDialog', 'confirm');
+      ['addCurrentToTree', 'addTreeLine'].forEach(f => wrap(f, 'add'));
+      wrap('useGeneResult', 'result');
+      wrap('createTree', 'success');
       ['moveMemberRow', 'moveMemberToLine'].forEach(f => wrap(f, 'move'));
       wrap('toggleShellMenu', () => (document.getElementById('shellMenu').classList.contains('open') ? 'open' : 'back'));
-      // Picking a Tama: a confirm, or the shuffle when it completes a pair in the Gene Mixer
-      wrap('selectTama', function (phase) {
-        if (phase === 'before') return modalContext;
-        const ctxName = arguments[2];
-        return (ctxName === 'gene-a' || ctxName === 'gene-b') && geneState.a.id && geneState.b.id ? 'mix' : 'confirm';
-      });
+      wrap('toggleCalcMenu', (phase, args) => (phase === 'after' && document.getElementById(args[0]).classList.contains('open') ? 'open' : 'back'));
+      // Picking a Tama: a confirm; the shuffle plays on the Gene Mixer's Mix button
+      wrap('selectTama', 'confirm');
+      wrap('mixGenes', () => 'mix');
       // Linking in the Family Tree: a heart for partners, a confirm for a child, the error beeps when refused
       wrap('finishConnect', function (phase) {
         if (phase === 'before') return treeConnect && treeConnect.mode;
@@ -3876,9 +4310,11 @@
       const btn = document.createElement('button');
       btn.className = 'modal-btn sound-toggle';
       const paint = () => { btn.textContent = on ? '🔊 Sound On' : '🔇 Sound Off'; btn.title = on ? 'Turn sound effects off' : 'Turn sound effects on'; };
-      btn.onclick = () => { on = !on; localStorage.setItem(KEY, on ? 'on' : 'off'); paint(); if (on) sfx('confirm'); };
+      btn.onclick = () => { on = !on; localStorage.setItem(KEY, on ? 'on' : 'off'); paint();
+        if (on) { welcomed = true; sfx('intro'); } else stopPlaying();
+      };
       paint();
-      document.querySelector('.header').appendChild(btn);
+      document.querySelector('.header-actions').prepend(btn); // left of ❓ Help
     })();
   </script>
 
