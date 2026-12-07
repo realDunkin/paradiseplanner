@@ -209,6 +209,25 @@
       border-color: var(--frame-y); box-shadow: 0 0 0 3px var(--line), var(--shadow);
     }
 
+    /* --- CALCULATOR: Tama Cell inputs --- */
+    .calc-help { margin-top: -4px; }
+    .calc-inputs { display: flex; flex-direction: column; gap: 12px; }
+    .calc-group { border: 3px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 10px; }
+    .calc-group.locked { opacity: 0.6; }
+    .calc-group-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.9em; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .calc-group-note { font-size: 0.75em; font-weight: 700; color: var(--ink-soft); }
+    .calc-row { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+    .calc-row + .calc-row { margin-top: 4px; }
+    .calc-row-label { flex: 1; min-width: 0; font-size: 0.9em; color: var(--ink); }
+    .calc-stepper { display: flex; align-items: center; gap: 4px; }
+    .calc-stepper .modal-btn { width: 32px; padding: 3px 0; }
+    .calc-count { min-width: 2.2em; text-align: center; font-weight: 800; color: var(--ink); }
+    .calc-toggle { min-width: 64px; padding: 4px 8px; font-size: 0.85em; }
+    .calc-toggle.on { background-color: var(--sel-y); }
+    .calc-line { font-size: 0.85em; color: var(--ink-soft); margin-top: 10px; line-height: 1.5; }
+    .calc-line b { color: var(--ink); }
+    .calc-line .calc-line-current { color: #e0337f; }
+
     /* Stage Tabs */
     .stage-tabs { display: flex; gap: 10px; margin-bottom: 15px; padding: 3px; }
     .stage-tab { flex: 1; padding: 8px 5px; text-align: center; font-size: 1em; }
@@ -718,19 +737,116 @@
 
   <!-- Tab Navigation (left sidebar) -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="openTab('step-by-step', this)">📈 Step-by-Step</button>
+    <button class="tab-btn active" onclick="openTab('calculator', this)">🧮 Calculator</button>
+    <button class="tab-btn" onclick="openTab('step-by-step', this)">📈 Step-by-Step</button>
     <button class="tab-btn" onclick="openTab('gene-mixer', this)">🧬 Gene Mixer</button>
     <button class="tab-btn" onclick="openTab('family-tree', this)">🌳 Family Tree</button>
   </div>
 
   <div class="tab-panels">
 
+  <!-- TAB 0: CALCULATOR -->
+  <div id="calculator" class="tab-content active">
+    <!-- Phone only: switch between the two halves of the Calculator tab -->
+    <div class="mobile-switch" role="tablist">
+      <button class="mobile-switch-btn active" data-section="setup" onclick="showMobileSection('setup', this)">🎯 Setup &amp; Cells</button>
+      <button class="mobile-switch-btn" data-section="progress" onclick="showMobileSection('progress', this)">👀 Preview &amp; Result</button>
+    </div>
+    <div class="step-by-step-container" id="calcContainer" data-mobile-section="setup">
+
+      <!-- Left Column: Device setup, Tama Cell inputs -->
+      <div class="left-column">
+      <div class="selector-panel ui-card">
+        <h3 class="panel-title">Your Paradise</h3>
+
+        <div class="custom-select-group">
+          <label for="calcParadiseSelect">Paradise Version:</label>
+          <select id="calcParadiseSelect" class="dialog-select" onchange="setCalcParadise(this.value)"></select>
+        </div>
+
+        <div class="custom-select-group">
+          <label for="calcFieldSelect">Field:</label>
+          <select id="calcFieldSelect" class="dialog-select" onchange="setCalcField(Number(this.value))"></select>
+        </div>
+
+        <div class="custom-select-group">
+          <label>Eyes Override:</label>
+          <div class="select-trigger" onclick="openModalFor('calc-eyes')">
+            <span id="calcEyesDisplay">Default (Current Tama)</span>
+          </div>
+        </div>
+
+        <div class="custom-select-group">
+          <label>Color Override:</label>
+          <div class="select-trigger" onclick="openModalFor('calc-color')">
+            <span id="calcColorDisplay">Default (Current Tama)</span>
+          </div>
+        </div>
+
+        <button class="modal-btn reset-default-btn" onclick="resetCalcToDefault()">↺ Reset to Default</button>
+      </div>
+
+      <!-- TAMA CELL INPUTS: filled by renderCalcInputs() -->
+      <div class="paths-panel ui-card">
+        <h3 class="panel-title">Your Tama Cells</h3>
+        <div class="help-text calc-help">Copy what the Tama Cells on your device show.</div>
+        <div id="calcInputs" class="calc-inputs"></div>
+      </div>
+      </div>
+
+      <!-- Right Column: Preview, Stage -->
+      <div class="right-column">
+
+      <!-- PREVIEW -->
+      <div class="visuals-panel ui-card">
+        <h3 class="preview-heading">Preview</h3>
+        <div class="image-stack">
+          <div class="preview-header">
+            <div class="current-tama-title" id="calcTamaName">Current Tama:<br>Loading...</div>
+          </div>
+          <div class="sprite-container" id="calcPreviewField">
+            <div class="sprite-grid">
+              <img id="CalcColor" alt="" src="" width="130" height="130" class="base-transform" />
+              <img id="CalcBody" src="" alt="" width="130" height="130" class="base-transform" />
+              <img id="CalcEyes" src="" alt="" width="130" height="130" />
+              <img id="CalcFace" src="" alt="" width="130" height="130" class="base-transform" />
+            </div>
+          </div>
+          <div class="sprite-container cell-bg">
+            <div class="sprite-grid">
+              <img src="images/cell/base.png" alt="" width="130" height="130" style="transform: translate(50%, 50%);" />
+              <img id="CalcCellEyes" src="" alt="" width="130" height="130" style="transform: translate(50%, 44.5%);" />
+              <img src="images/cell/face.png" alt="" width="130" height="130" style="transform: translate(50%, 50%);" />
+            </div>
+            <div class="cell-icons" id="calcCellIcons"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE & RESULT -->
+      <div class="controls-panel ui-card">
+        <h3 class="panel-title mint">Current Stage</h3>
+
+        <div class="stage-tabs">
+          <div class="stage-tab active" id="calc-tab-0" onclick="setCalcStage(0)">Baby</div>
+          <div class="stage-tab" id="calc-tab-1" onclick="setCalcStage(1)">Kid</div>
+          <div class="stage-tab" id="calc-tab-2" onclick="setCalcStage(2)">Young</div>
+          <div class="stage-tab" id="calc-tab-3" onclick="setCalcStage(3)">Adult</div>
+        </div>
+
+        <div class="requirements-box" id="calcResult"></div>
+      </div>
+      </div><!-- /.right-column -->
+
+    </div>
+  </div>
+
   <!-- TAB 1: STEP-BY-STEP -->
-  <div id="step-by-step" class="tab-content active">
+  <div id="step-by-step" class="tab-content">
     <!-- Phone only: switch between the two halves of the Step-by-Step tab -->
     <div class="mobile-switch" role="tablist">
-      <button class="mobile-switch-btn active" data-section="setup" onclick="showMobileSection('setup')">🎯 Tama &amp; Path</button>
-      <button class="mobile-switch-btn" data-section="progress" onclick="showMobileSection('progress')">👀 Preview &amp; Stage</button>
+      <button class="mobile-switch-btn active" data-section="setup" onclick="showMobileSection('setup', this)">🎯 Tama &amp; Path</button>
+      <button class="mobile-switch-btn" data-section="progress" onclick="showMobileSection('progress', this)">👀 Preview &amp; Stage</button>
     </div>
     <div class="step-by-step-container" id="stepContainer" data-mobile-section="setup">
       
@@ -1554,6 +1670,7 @@
         }
         
         updateStage(0);
+        initCalculator();
         renderGeneMixer();
         loadTrees();
         renderFamilyTree();
@@ -1565,10 +1682,12 @@
     }
 
     // Phone layout: show either the Tama & Path half or the Preview & Stage half
-    function showMobileSection(section) {
-      document.getElementById('stepContainer').dataset.mobileSection = section;
-      document.querySelectorAll('.mobile-switch-btn').forEach(b => b.classList.toggle('active', b.dataset.section === section));
-      document.getElementById('step-by-step').scrollIntoView({ block: 'start' });
+    // Phone layout (Step-by-Step and Calculator): show one half of the tab the button is in
+    function showMobileSection(section, btn) {
+      const tab = btn ? btn.closest('.tab-content') : document.getElementById('step-by-step');
+      tab.querySelector('.step-by-step-container').dataset.mobileSection = section;
+      tab.querySelectorAll('.mobile-switch-btn').forEach(b => b.classList.toggle('active', b.dataset.section === section));
+      tab.scrollIntoView({ block: 'start' });
     }
 
     // 2. Tab Switching
@@ -3213,6 +3332,430 @@
       applyTint(document.getElementById('TamaColor'), `images/tamas/${currentTamaId}/color.png`, hexColor);
     }
 
+    // --- CALCULATOR ---
+    // The player copies their Tama Cells from the device; the calculator works out which Tama they
+    // have now and what it grows into next, using the same paths as the Step-by-Step tab.
+    const CALC_MAX_FOOD = 4;      // food cells shown in total (several food types may share them)
+    const CALC_MAX_MISTAKES = 6;
+    const CALC_INDETERMINATE = 3; // food index of an indeterminate diet (no table entry)
+
+    // Fields each Paradise version can raise in (indices into fieldNames / FIELD_LABELS)
+    const PARADISE_FIELDS = {
+      pink_land: [0, 1, 2], blue_water: [0, 1, 2], purple_sky: [0, 1, 2],
+      jade_forest: [0, 1, 3],
+      orange_tropics: [3, 4, 5], white_glacier: [3, 4, 5],
+      neon_planets: [6, 7, 8]
+    };
+    const paradiseFields = id => PARADISE_FIELDS[id] || FIELD_LABELS.map((_, i) => i);
+
+    let calcState = {
+      paradise: SHELLS[0].id,
+      field: 0,
+      stage: 0,
+      mixedFields: false,  // Baby: fewer than 4 of one Field Cell type (Bbmarutchi)
+      food: [0, 0, 0],     // Kid: food cells of each of the field's 3 diets
+      maxFull: false,      // Kid/Young: 5 of 5 fullness
+      maxHappy: false,     // Kid/Young: 5 of 5 happiness
+      mistakes: 0,         // Kid/Young: care mistakes
+      connected: false,    // Young: connected with 2 different other Paradise versions (secret Tama)
+      eyesOverride: 'default',
+      colorOverride: 'default',
+      shownTamaId: null
+    };
+
+    MODAL_CONTEXTS['calc-eyes'] = {
+      title: 'Select Eyes Override', filter: isBreedableAdult, defaultLabel: 'Current Tama',
+      get: () => calcState.eyesOverride, set: id => setCalcOverride('eyes', id)
+    };
+    MODAL_CONTEXTS['calc-color'] = {
+      title: 'Select Color Override', colorPicker: true, defaultOf: () => calcState.shownTamaId,
+      get: () => calcState.colorOverride, set: key => setCalcOverride('color', key)
+    };
+
+    // Every raisable path as { adultId, path }
+    function allPaths() {
+      const list = [];
+      Object.entries(tamaData).forEach(([id, d]) => {
+        Object.values((d.data && d.data.path) || {}).forEach(path => list.push({ adultId: id, path }));
+      });
+      return list;
+    }
+
+    const pathField = p => (p["0"] && p["0"].method ? p["0"].method.field : undefined);
+
+    // Diet the Kid keeps: the food type with the most cells; none or a tie is indeterminate
+    function calcDietIndex() {
+      const max = Math.max(...calcState.food);
+      if (max === 0) return CALC_INDETERMINATE;
+      const top = calcState.food.map((n, i) => (n === max ? i : -1)).filter(i => i >= 0);
+      return top.length === 1 ? top[0] : CALC_INDETERMINATE;
+    }
+
+    // Young care level, same scale as the paths: 0 = 0 mistakes + max care, 1 = 0-1, 2 = 2-5, 3 = 6+
+    function calcCareLevel() {
+      const m = calcState.mistakes;
+      if (m >= 6) return 3;
+      if (m >= 2) return 2;
+      return m === 0 && calcState.maxFull && calcState.maxHappy ? 0 : 1;
+    }
+
+    // The Tama at each stage for the current inputs (null when no path covers it)
+    function calcLine() {
+      const paths = allPaths();
+      const field = calcState.field;
+      const inField = paths.filter(({ path }) => pathField(path) === field && path["1"]);
+      const babyPath = inField.find(({ path }) => path["0"].tama) || null;
+      const line = { baby: babyPath ? tamaIds(babyPath.path["0"].tama)[0] : 'babymarutchi' };
+
+      // Special Baby evolution (Bbmarutchi): a path with a note and no field skips Kid and Young
+      if (calcState.mixedFields) {
+        const special = paths.find(({ path }) => pathField(path) === undefined && path["0"] && path["0"].method && path["0"].method.note);
+        line.special = special ? special.adultId : null;
+        line.adult = line.special;
+        return line;
+      }
+
+      const kidPath = inField.find(({ path }) => path["1"].tama);
+      line.kid = kidPath ? tamaIds(kidPath.path["1"].tama)[0] : null;
+
+      const diet = calcDietIndex();
+      line.diet = diet;
+      const youngPath = inField.find(({ path }) => path["1"].method.food === diet && path["2"]);
+      line.young = youngPath ? tamaIds(youngPath.path["2"].tama)[0] : null;
+
+      const level = calcCareLevel();
+      line.level = level;
+      const adultPath = inField.find(({ path }) => path["1"].method.food === diet && path["2"]
+        && path["2"].method.mistakes !== undefined && Number(path["2"].method.mistakes) === level);
+      line.adult = adultPath ? adultPath.adultId : null;
+
+      // Secret Tama of this Paradise version: any non-indeterminate diet + connecting during the Young stage
+      const shell = shellById(calcState.paradise);
+      const secretPath = diet !== CALC_INDETERMINATE && shell ? inField.find(({ adultId, path }) =>
+        path["1"].method.food === "any" && isConnectPath(path) && tamaData[adultId].data.version === shell.name) : null;
+      if (secretPath) line.secret = { id: secretPath.adultId, connect: secretPath.path["2"].method.connect };
+      // Connected during the Young stage: the secret replaces the care result
+      if (calcState.connected && line.secret) { line.adult = line.secret.id; line.viaSecret = true; }
+      return line;
+    }
+
+    // Stages this line goes through (Bbmarutchi skips Kid and Young)
+    const calcStages = () => (calcState.mixedFields ? [0, 3] : [0, 1, 2, 3]);
+
+    function calcStageTama(line, stage) {
+      return [line.baby, line.kid, line.young, line.adult][stage] || null;
+    }
+
+    function setCalcParadise(id) {
+      calcState.paradise = id;
+      fillCalcFields();
+      renderCalc();
+    }
+
+    // Field picker: only the chosen version's fields (keeps the field when the new version has it)
+    function fillCalcFields() {
+      const fields = paradiseFields(calcState.paradise);
+      if (!fields.includes(calcState.field)) calcState.field = fields[0];
+      const select = document.getElementById('calcFieldSelect');
+      select.innerHTML = '';
+      fields.forEach(i => select.add(new Option(FIELD_LABELS[i], i)));
+      select.value = String(calcState.field);
+    }
+
+    function setCalcField(field) { calcState.field = field; renderCalc(); }
+
+    function setCalcStage(stage) {
+      calcState.stage = calcStages().includes(stage) ? stage : 0;
+      renderCalc();
+    }
+
+    function setCalcOverride(part, id) {
+      calcState[part + 'Override'] = id;
+      document.getElementById(part === 'eyes' ? 'calcEyesDisplay' : 'calcColorDisplay').textContent = id === 'default'
+        ? 'Default (Current Tama)' : (part === 'color' ? colorLabel(id) : tamaData[id].name);
+      renderCalc();
+    }
+
+    function resetCalcToDefault() {
+      setCalcOverride('eyes', 'default');
+      setCalcOverride('color', 'default');
+    }
+
+    function changeCalcFood(i, delta) {
+      const total = calcState.food.reduce((a, b) => a + b, 0);
+      const next = calcState.food[i] + delta;
+      if (next < 0 || (delta > 0 && total >= CALC_MAX_FOOD)) return;
+      calcState.food[i] = next;
+      renderCalc();
+    }
+
+    function changeCalcMistakes(delta) {
+      calcState.mistakes = Math.min(CALC_MAX_MISTAKES, Math.max(0, calcState.mistakes + delta));
+      renderCalc();
+    }
+
+    function toggleCalc(key) {
+      calcState[key] = !calcState[key];
+      if (key === 'mixedFields' && !calcStages().includes(calcState.stage)) calcState.stage = 0;
+      renderCalc();
+    }
+
+    // One input group: a titled card, locked (greyed out) outside the stages it can change in
+    function calcGroup(title, note, locked) {
+      const group = document.createElement('div');
+      group.className = 'calc-group' + (locked ? ' locked' : '');
+      const head = document.createElement('div');
+      head.className = 'calc-group-title';
+      head.innerHTML = `<span>${title}</span><span class="calc-group-note">${note}</span>`;
+      group.appendChild(head);
+      return group;
+    }
+
+    function calcRow(icons, label) {
+      const row = document.createElement('div');
+      row.className = 'calc-row';
+      icons.forEach(ic => row.appendChild(ic));
+      const text = document.createElement('div');
+      text.className = 'calc-row-label';
+      text.innerHTML = label;
+      row.appendChild(text);
+      return row;
+    }
+
+    function calcButton(cls, text, onClick, disabled) {
+      const b = document.createElement('button');
+      b.className = cls;
+      b.textContent = text;
+      b.disabled = !!disabled;
+      b.onclick = onClick;
+      return b;
+    }
+
+    function calcToggle(key, locked) {
+      const on = calcState[key];
+      return calcButton('modal-btn calc-toggle' + (on ? ' on' : ''), on ? 'Yes' : 'No', () => toggleCalc(key), locked);
+    }
+
+    function calcStepper(value, max, onChange, locked, canAdd = true) {
+      const wrap = document.createElement('div');
+      wrap.className = 'calc-stepper';
+      wrap.appendChild(calcButton('modal-btn', '−', () => onChange(-1), locked || value <= 0));
+      const count = document.createElement('span');
+      count.className = 'calc-count';
+      count.textContent = value;
+      wrap.appendChild(count);
+      wrap.appendChild(calcButton('modal-btn', '+', () => onChange(1), locked || value >= max || !canAdd));
+      return wrap;
+    }
+
+    function renderCalcInputs() {
+      const box = document.getElementById('calcInputs');
+      box.innerHTML = '';
+      const stage = calcState.stage;
+
+      // Baby: mixed Field Cells
+      const babyLocked = stage !== 0;
+      const fieldGroup = calcGroup('Field Cells', babyLocked ? 'Baby stage only' : '', babyLocked);
+      const fieldKey = fieldNames[calcState.field];
+      const mixedRow = calcRow([makeIcon(ICON_PATHS.field(fieldKey), FIELD_LABELS[calcState.field], true)],
+        'Fewer than 4 of a single Field Cell type?');
+      mixedRow.appendChild(calcToggle('mixedFields', babyLocked));
+      fieldGroup.appendChild(mixedRow);
+      box.appendChild(fieldGroup);
+
+      if (calcState.mixedFields) return; // Bbmarutchi skips the Kid and Young stages
+
+      // Kid: food cells of each type, 4 in total
+      const foodLocked = stage !== 1;
+      const total = calcState.food.reduce((a, b) => a + b, 0);
+      const foodGroup = calcGroup('Food Cells', foodLocked ? 'Kid stage only' : `${total} / ${CALC_MAX_FOOD}`, foodLocked);
+      const diets = FOOD_TABLE[String(calcState.field)] || [];
+      diets.forEach((key, i) => {
+        const row = calcRow([makeIcon(ICON_PATHS.diet(key), prettyName(key), true)], prettyName(key));
+        row.appendChild(calcStepper(calcState.food[i], CALC_MAX_FOOD, d => changeCalcFood(i, d), foodLocked, total < CALC_MAX_FOOD));
+        foodGroup.appendChild(row);
+      });
+      box.appendChild(foodGroup);
+
+      // Kid and Young: care
+      const careLocked = stage !== 1 && stage !== 2;
+      const careGroup = calcGroup('Care Cells', careLocked ? 'Kid & Young stages only' : '', careLocked);
+      const fullRow = calcRow([makeIcon(ICON_PATHS.fullness(), 'Fullness', true)], 'Fullness <b>5 / 5</b>?');
+      fullRow.appendChild(calcToggle('maxFull', careLocked));
+      careGroup.appendChild(fullRow);
+      const happyRow = calcRow([makeIcon(ICON_PATHS.happiness(), 'Happiness', true)], 'Happiness <b>5 / 5</b>?');
+      happyRow.appendChild(calcToggle('maxHappy', careLocked));
+      careGroup.appendChild(happyRow);
+      const mistakeRow = calcRow([makeIcon(ICON_PATHS.mistake(), 'Care Mistake', true)], 'Care mistakes');
+      mistakeRow.appendChild(calcStepper(calcState.mistakes, CALC_MAX_MISTAKES, changeCalcMistakes, careLocked));
+      careGroup.appendChild(mistakeRow);
+      box.appendChild(careGroup);
+
+      // Young: connections for the secret Tama
+      const youngLocked = stage !== 2;
+      const shell = shellById(calcState.paradise);
+      const connectGroup = calcGroup('Connections', youngLocked ? 'Young stage only' : '', youngLocked);
+      const connectRow = calcRow([], `Connected with <b>2 different</b> Paradise versions${shell ? ` (not ${shell.name})` : ''}?`);
+      connectRow.appendChild(calcToggle('connected', youngLocked));
+      connectGroup.appendChild(connectRow);
+      box.appendChild(connectGroup);
+    }
+
+    // The cell view: the icons the player entered, laid out like the Step-by-Step cell
+    function renderCalcCell() {
+      const container = document.getElementById('calcCellIcons');
+      container.innerHTML = '';
+      const fieldKey = fieldNames[calcState.field];
+      FIELD_ANGLES.forEach(a => placeCellIcon(container, ICON_PATHS.field(fieldKey), prettyName(fieldKey), a, INNER_RADIUS));
+      if (calcState.mixedFields || calcState.stage < 1) return;
+
+      // Food cells fill the 4 diet slots in order
+      const diets = FOOD_TABLE[String(calcState.field)] || [];
+      let slot = 0;
+      diets.forEach((key, i) => {
+        for (let n = 0; n < calcState.food[i] && slot < DIET_ANGLES.length; n++, slot++) {
+          placeCellIcon(container, ICON_PATHS.diet(key), prettyName(key), DIET_ANGLES[slot], DIET_RADIUS);
+        }
+      });
+
+      if (calcState.stage > 2) return; // care only counts in the Kid and Young stages
+      CARE_ANGLES.forEach((a, i) => {
+        const isFull = i % 2 === 0;
+        if (isFull ? calcState.maxFull : calcState.maxHappy) {
+          placeCellIcon(container, isFull ? ICON_PATHS.fullness() : ICON_PATHS.happiness(),
+            isFull ? 'Max Fullness' : 'Max Happiness', a, OUTER_RADIUS);
+        }
+      });
+      spreadSlots(calcState.mistakes, MISTAKE_ANGLES).forEach(a =>
+        placeCellIcon(container, ICON_PATHS.mistake(), 'Care Mistake', a, OUTER_RADIUS));
+    }
+
+    function renderCalcResult(line) {
+      const box = document.getElementById('calcResult');
+      box.innerHTML = '';
+      const stage = calcState.stage;
+      const stages = calcStages();
+      const name = id => (id ? tamaName(id) : '<i>Unknown</i>');
+      const current = calcStageTama(line, stage);
+
+      const header = document.createElement('div');
+      header.className = 'guide-step-header';
+      header.textContent = `${STAGE_NAMES[stage]} · ${current ? tamaName(current) : 'Unknown'}`;
+      box.appendChild(header);
+
+      const lines = [];
+      const fieldLabel = FIELD_LABELS[calcState.field];
+      if (stage === 0) {
+        lines.push(calcState.mixedFields
+          ? 'Your Field Cells are <b>mixed</b> (fewer than 4 of a single type).'
+          : `Your Baby lives ${/Planet$/.test(fieldLabel) ? 'on' : 'in'} the <b>${fieldLabel}</b>.`);
+      } else if (stage === 1) {
+        const diets = FOOD_TABLE[String(calcState.field)] || [];
+        lines.push(line.diet === CALC_INDETERMINATE
+          ? 'Diet: <b>indeterminate</b> (no food cells, or a tie for the most).'
+          : `Diet: <b>${prettyName(diets[line.diet])}</b> (the most food cells).`);
+        lines.push('Care in the Kid stage does not change what it grows into.');
+      } else if (stage === 2) {
+        const care = ['<b>0</b> care mistakes with max Fullness and Happiness', '<b>0-1</b> care mistakes',
+          '<b>2-5</b> care mistakes', '<b>6</b> or more care mistakes'][line.level];
+        lines.push(`Care: ${care}.`);
+        if (line.level === 1 && calcState.mistakes === 0) lines.push('Fill both Fullness and Happiness to 5 / 5 to count as max care.');
+        if (calcState.connected) {
+          const shell = shellById(calcState.paradise);
+          lines.push(line.viaSecret
+            ? `Connected with 2 different versions: it grows into the secret Tama <b>${tamaName(line.secret.id)}</b> instead.`
+            : line.diet === CALC_INDETERMINATE
+              ? 'Connected, but a Young raised on an <b>indeterminate diet</b> cannot become the secret Tama.'
+              : `Connected, but this field has no secret Tama on <b>${shell ? shell.name : 'this version'}</b>.`);
+        }
+      } else {
+        lines.push(current ? `Your Tama grew into <b>${tamaName(current)}</b>${line.viaSecret ? ', the secret Tama of your version' : ''}.` : 'No path matches these cells yet.');
+      }
+      lines.forEach(html => {
+        const row = document.createElement('div');
+        row.className = 'guide-instruction';
+        row.innerHTML = `<div>${html}</div>`;
+        box.appendChild(row);
+      });
+
+      if (stage < 3) {
+        const nextStage = stages[stages.indexOf(stage) + 1];
+        const next = document.createElement('div');
+        next.className = 'guide-next';
+        next.innerHTML = `➔ Next stage (${STAGE_NAMES[nextStage]}): <b>${name(calcStageTama(line, nextStage))}</b>`;
+        if (stage === 1) next.innerHTML += `<div class="guide-tip">Then, with the care entered now: <b>${name(line.adult)}</b></div>`;
+        box.appendChild(next);
+      }
+
+      // Secret Tama of the chosen Paradise version (Young stage, any non-indeterminate diet)
+      if (line.secret && !line.viaSecret && (stage === 1 || stage === 2)) {
+        const shell = shellById(calcState.paradise);
+        const banner = document.createElement('div');
+        banner.className = 'guide-secret';
+        banner.style.marginTop = '10px';
+        banner.innerHTML = `🔒 Or connect with <b>${line.secret.connect} different</b> Paradise versions (not ${shell.name}) during the Young stage to get <b>${tamaName(line.secret.id)}</b>.`;
+        const [r, g, b] = hexToRgb(shell.color);
+        banner.style.background = `linear-gradient(90deg, rgba(${r}, ${g}, ${b}, 0.6), rgba(${r}, ${g}, ${b}, 0.18))`;
+        banner.style.borderColor = '#' + shell.color;
+        box.appendChild(banner);
+      }
+
+      // The whole line, the current stage highlighted
+      const summary = document.createElement('div');
+      summary.className = 'calc-line';
+      summary.innerHTML = stages.map(s => {
+        const n = name(calcStageTama(line, s));
+        return s === stage ? `<b class="calc-line-current">${n}</b>` : `<b>${n}</b>`;
+      }).join(' ➔ ');
+      box.appendChild(summary);
+    }
+
+    function renderCalc() {
+      if (!Object.keys(tamaData).length) return;
+      const stages = calcStages();
+      if (!stages.includes(calcState.stage)) calcState.stage = 0;
+      [0, 1, 2, 3].forEach(s => {
+        const tab = document.getElementById('calc-tab-' + s);
+        tab.classList.toggle('active', s === calcState.stage);
+        tab.style.display = stages.includes(s) ? '' : 'none';
+      });
+
+      const line = calcLine();
+      renderCalcInputs();
+      renderCalcCell();
+      renderCalcResult(line);
+
+      document.getElementById('calcPreviewField').style.backgroundImage = `url('${fieldImage(calcState.field)}')`;
+      const tamaId = calcStageTama(line, calcState.stage);
+      const shown = tamaId && tamaData[tamaId] ? tamaId : null;
+      document.getElementById('calcTamaName').innerHTML = `Current Tama:<br>${shown ? tamaName(shown) : 'Unknown'}`;
+      ['CalcColor', 'CalcBody', 'CalcEyes', 'CalcFace', 'CalcCellEyes'].forEach(id => {
+        document.getElementById(id).style.visibility = shown ? '' : 'hidden';
+      });
+      if (!shown) return;
+
+      const data = tamaData[shown];
+      document.getElementById('CalcBody').src = `images/tamas/${shown}/base.png`;
+      document.getElementById('CalcFace').src = `images/tamas/${shown}/face.png`;
+      const eyesId = calcState.eyesOverride === 'default' ? shown : calcState.eyesOverride;
+      document.getElementById('CalcEyes').src = `images/tamas/${eyesId}/eyes.png`;
+      document.getElementById('CalcCellEyes').src = `images/tamas/${eyesId}/eyes.png`;
+      const ox = data.offsets ? data.offsets.x : 0;
+      const oy = data.offsets ? data.offsets.y : 0;
+      document.getElementById('CalcEyes').style.transform = `translate(50%, 95%) translate(${ox}px, ${oy}px)`;
+      calcState.shownTamaId = shown; // the color picker's Default shows this Tama's color
+      applyTint(document.getElementById('CalcColor'), `images/tamas/${shown}/color.png`, resolveColor(shown, calcState.colorOverride));
+    }
+
+    function initCalculator() {
+      const paradise = document.getElementById('calcParadiseSelect');
+      paradise.innerHTML = '';
+      SHELLS.forEach(s => paradise.add(new Option(s.name, s.id)));
+      paradise.value = calcState.paradise;
+      fillCalcFields();
+      renderCalc();
+    }
+
     window.onload = loadTamaData;
   </script>
 
@@ -3291,7 +3834,7 @@
         };
       };
       ['openModalFor', 'openTreeDialog', 'openAddToTreeDialog'].forEach(f => wrap(f, 'open'));
-      ['closeModal', 'closeTreeDialog', 'closeAddToTreeDialog', 'clearGeneParents', 'resetStepToDefault', 'unlinkMember'].forEach(f => wrap(f, 'back'));
+      ['closeModal', 'closeTreeDialog', 'closeAddToTreeDialog', 'clearGeneParents', 'resetStepToDefault', 'resetCalcToDefault', 'unlinkMember'].forEach(f => wrap(f, 'back'));
       ['saveTreeDialog', 'addCurrentToTree', 'useGeneResult', 'createTree', 'addTreeLine'].forEach(f => wrap(f, 'confirm'));
       ['moveMemberRow', 'moveMemberToLine'].forEach(f => wrap(f, 'move'));
       wrap('toggleShellMenu', () => (document.getElementById('shellMenu').classList.contains('open') ? 'open' : 'back'));
