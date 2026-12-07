@@ -210,6 +210,12 @@
     }
 
     /* --- CALCULATOR: Tama Cell inputs --- */
+    /* Desktop: setup on the left; preview, then the Tama Cells, on the right; stage across the bottom */
+    @media (min-width: 951px) {
+      #calcContainer { grid-template-rows: auto auto auto; grid-template-areas: "selector preview" "selector cells" "stage stage"; }
+      #calcContainer .selector-panel { align-self: start; }
+      #calcContainer .calc-cells-panel { grid-area: cells; }
+    }
     .calc-help { margin-top: -4px; }
     .calc-inputs { display: flex; flex-direction: column; gap: 12px; }
     .calc-group { border: 3px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 10px; }
@@ -749,12 +755,12 @@
   <div id="calculator" class="tab-content active">
     <!-- Phone only: switch between the two halves of the Calculator tab -->
     <div class="mobile-switch" role="tablist">
-      <button class="mobile-switch-btn active" data-section="setup" onclick="showMobileSection('setup', this)">🎯 Setup &amp; Cells</button>
-      <button class="mobile-switch-btn" data-section="progress" onclick="showMobileSection('progress', this)">👀 Preview &amp; Result</button>
+      <button class="mobile-switch-btn active" data-section="setup" onclick="showMobileSection('setup', this)">🎯 Setup</button>
+      <button class="mobile-switch-btn" data-section="progress" onclick="showMobileSection('progress', this)">👀 Preview &amp; Cells</button>
     </div>
     <div class="step-by-step-container" id="calcContainer" data-mobile-section="setup">
 
-      <!-- Left Column: Device setup, Tama Cell inputs -->
+      <!-- Left Column: Device setup -->
       <div class="left-column">
       <div class="selector-panel ui-card">
         <h3 class="panel-title">Your Paradise</h3>
@@ -786,15 +792,9 @@
         <button class="modal-btn reset-default-btn" onclick="resetCalcToDefault()">↺ Reset to Default</button>
       </div>
 
-      <!-- TAMA CELL INPUTS: filled by renderCalcInputs() -->
-      <div class="paths-panel ui-card">
-        <h3 class="panel-title">Your Tama Cells</h3>
-        <div class="help-text calc-help">Copy what the Tama Cells on your device show.</div>
-        <div id="calcInputs" class="calc-inputs"></div>
-      </div>
       </div>
 
-      <!-- Right Column: Preview, Stage -->
+      <!-- Right Column: Preview, Tama Cells, Stage -->
       <div class="right-column">
 
       <!-- PREVIEW -->
@@ -821,6 +821,13 @@
             <div class="cell-icons" id="calcCellIcons"></div>
           </div>
         </div>
+      </div>
+
+      <!-- TAMA CELL INPUTS: filled by renderCalcInputs() -->
+      <div class="calc-cells-panel ui-card">
+        <h3 class="panel-title">Your Tama Cells</h3>
+        <div class="help-text calc-help">Copy what the Tama Cells on your device show.</div>
+        <div id="calcInputs" class="calc-inputs"></div>
       </div>
 
       <!-- STAGE & RESULT -->
@@ -3354,8 +3361,7 @@
       stage: 0,
       mixedFields: false,  // Baby: fewer than 4 of one Field Cell type (Bbmarutchi)
       food: [0, 0, 0],     // Kid: food cells of each of the field's 3 diets
-      maxFull: false,      // Kid/Young: 5 of 5 fullness
-      maxHappy: false,     // Kid/Young: 5 of 5 happiness
+      maxCare: false,      // Kid/Young: 5 of 5 fullness and 5 of 5 happiness
       mistakes: 0,         // Kid/Young: care mistakes
       connected: false,    // Young: connected with 2 different other Paradise versions (secret Tama)
       eyesOverride: 'default',
@@ -3396,7 +3402,7 @@
       const m = calcState.mistakes;
       if (m >= 6) return 3;
       if (m >= 2) return 2;
-      return m === 0 && calcState.maxFull && calcState.maxHappy ? 0 : 1;
+      return m === 0 && calcState.maxCare ? 0 : 1;
     }
 
     // The Tama at each stage for the current inputs (null when no path covers it)
@@ -3580,12 +3586,10 @@
       // Kid and Young: care
       const careLocked = stage !== 1 && stage !== 2;
       const careGroup = calcGroup('Care Cells', careLocked ? 'Kid & Young stages only' : '', careLocked);
-      const fullRow = calcRow([makeIcon(ICON_PATHS.fullness(), 'Fullness', true)], 'Fullness <b>5 / 5</b>?');
-      fullRow.appendChild(calcToggle('maxFull', careLocked));
-      careGroup.appendChild(fullRow);
-      const happyRow = calcRow([makeIcon(ICON_PATHS.happiness(), 'Happiness', true)], 'Happiness <b>5 / 5</b>?');
-      happyRow.appendChild(calcToggle('maxHappy', careLocked));
-      careGroup.appendChild(happyRow);
+      const careRow = calcRow([makeIcon(ICON_PATHS.fullness(), 'Fullness', true), makeIcon(ICON_PATHS.happiness(), 'Happiness', true)],
+        'Fullness &amp; Happiness <b>5 / 5</b>?');
+      careRow.appendChild(calcToggle('maxCare', careLocked));
+      careGroup.appendChild(careRow);
       const mistakeRow = calcRow([makeIcon(ICON_PATHS.mistake(), 'Care Mistake', true)], 'Care mistakes');
       mistakeRow.appendChild(calcStepper(calcState.mistakes, CALC_MAX_MISTAKES, changeCalcMistakes, careLocked));
       careGroup.appendChild(mistakeRow);
@@ -3621,7 +3625,7 @@
       if (calcState.stage > 2) return; // care only counts in the Kid and Young stages
       CARE_ANGLES.forEach((a, i) => {
         const isFull = i % 2 === 0;
-        if (isFull ? calcState.maxFull : calcState.maxHappy) {
+        if (calcState.maxCare) {
           placeCellIcon(container, isFull ? ICON_PATHS.fullness() : ICON_PATHS.happiness(),
             isFull ? 'Max Fullness' : 'Max Happiness', a, OUTER_RADIUS);
         }
