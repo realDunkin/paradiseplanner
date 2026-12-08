@@ -323,6 +323,9 @@
       width: 260px; height: 260px; border-radius: 6px; border: 5px solid var(--frame-y); overflow: hidden;
       box-shadow: 0 0 0 3px var(--line), 0 6px 0 3px rgba(0, 0, 50, 0.45); transition: background-image 0.3s ease;
     }
+    #tamaPreviewField, #calcPreviewField { position: relative; }
+    /* ⬇ in a preview's corner: download the Tama's sprite */
+    .sprite-download { position: absolute; right: 8px; bottom: 8px; padding: 4px 9px; font-size: 0.9em; z-index: 1; }
     .sprite-container.cell-bg { background-image: url(images/cell/bg.png); background-color: #225588; position: relative; }
 
     /* Care icons orbiting the cell */
@@ -332,8 +335,10 @@
 
     /* Use the standard 260x260 grid layout */
     .sprite-grid { display: grid; width: 100%; height: 100%; }
-    .sprite-grid img { grid-column: 1; grid-row: 1; pointer-events: none; }
-    .base-transform { transform: translate(50%, 95%); }
+    .sprite-grid img { grid-column: 1; grid-row: 1; pointer-events: none; image-rendering: pixelated; }
+    /* Composed 65px sprites shown at 2x in the 260px box: Tamas stand near the bottom, cells sit in the middle */
+    .sprite-tama { transform: translate(65px, 124px); }
+    .sprite-cell { transform: translate(65px, 65px); }
 
     /* --- DEBUG PANEL (developer tool, left plain) --- */
     #debugPanel {
@@ -705,23 +710,13 @@
     .color-card-swatch.none { background: var(--cream); color: var(--ink-soft); font-size: 1.6em; font-weight: 800; }
     .color-card-sub { font-size: 0.75em; color: var(--ink-soft); line-height: 1.2; }
 
-    /* Mini Sprite Renderer - Using exact main view logic but scaled up */
+    /* Tama picker card sprite: the composed 65px sprite at 2x (1x on phones) */
     .mini-sprite {
       width: 100%; height: 180px;
       overflow: hidden;
       display: flex; justify-content: center; align-items: center;
     }
-    .mini-sprite-inner {
-      display: grid;
-      width: 260px; height: 260px;
-      transform: scale(0.85);
-      transform-origin: center center;
-    }
-    .mini-sprite-inner img {
-      grid-column: 1; grid-row: 1;
-      width: 130px; height: 130px;
-      pointer-events: none;
-    }
+    .mini-sprite img { width: 130px; height: 130px; image-rendering: pixelated; pointer-events: none; }
 
     .tama-name { font-size: 1em; color: var(--ink); line-height: 1.2; }
 
@@ -786,7 +781,7 @@
       .modal-body { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 10px 10px 80px 10px; }
       .tama-card { padding: 8px; gap: 6px; }
       .mini-sprite { height: 120px; }
-      .mini-sprite-inner { transform: scale(0.55); }
+      .mini-sprite img { width: 65px; height: 65px; }
     }
   </style>
 </head>
@@ -877,17 +872,13 @@
           </div>
           <div class="sprite-container" id="calcPreviewField">
             <div class="sprite-grid">
-              <img id="CalcColor" alt="" src="" width="130" height="130" class="base-transform" />
-              <img id="CalcBody" src="" alt="" width="130" height="130" class="base-transform" />
-              <img id="CalcEyes" src="" alt="" width="130" height="130" />
-              <img id="CalcFace" src="" alt="" width="130" height="130" class="base-transform" />
+              <img id="CalcSprite" class="sprite-tama" alt="" width="130" height="130" />
             </div>
+            <button class="modal-btn sprite-download" id="calcSpriteDownload" onclick="downloadPreviewSprite('CalcSprite')" title="Download this Tama's sprite" aria-label="Download this Tama's sprite">⬇</button>
           </div>
           <div class="sprite-container cell-bg">
             <div class="sprite-grid">
-              <img src="images/cell/base.png" alt="" width="130" height="130" style="transform: translate(50%, 50%);" />
-              <img id="CalcCellEyes" src="" alt="" width="130" height="130" style="transform: translate(50%, 44.5%);" />
-              <img src="images/cell/face.png" alt="" width="130" height="130" style="transform: translate(50%, 50%);" />
+              <img id="CalcCell" class="sprite-cell" alt="" width="130" height="130" />
             </div>
             <div class="cell-icons" id="calcCellIcons"></div>
           </div>
@@ -993,19 +984,19 @@
             <div class="debug-row">
               <span class="debug-readout">X: <span id="debugXVal">0</span></span>
               <div>
-                <button class="debug-btn" onclick="adjustOffset('x', -1)">-1</button>
-                <button class="debug-btn" onclick="adjustOffset('x', -0.5)">-0.5</button>
-                <button class="debug-btn" onclick="adjustOffset('x', 0.5)">+0.5</button>
-                <button class="debug-btn" onclick="adjustOffset('x', 1)">+1</button>
+                <button class="debug-btn" onclick="adjustOffset('x', -4)">-4</button>
+                <button class="debug-btn" onclick="adjustOffset('x', -2)">-2</button>
+                <button class="debug-btn" onclick="adjustOffset('x', 2)">+2</button>
+                <button class="debug-btn" onclick="adjustOffset('x', 4)">+4</button>
               </div>
             </div>
             <div class="debug-row">
               <span class="debug-readout">Y: <span id="debugYVal">0</span></span>
               <div>
-                <button class="debug-btn" onclick="adjustOffset('y', -1)">-1</button>
-                <button class="debug-btn" onclick="adjustOffset('y', -0.5)">-0.5</button>
-                <button class="debug-btn" onclick="adjustOffset('y', 0.5)">+0.5</button>
-                <button class="debug-btn" onclick="adjustOffset('y', 1)">+1</button>
+                <button class="debug-btn" onclick="adjustOffset('y', -4)">-4</button>
+                <button class="debug-btn" onclick="adjustOffset('y', -2)">-2</button>
+                <button class="debug-btn" onclick="adjustOffset('y', 2)">+2</button>
+                <button class="debug-btn" onclick="adjustOffset('y', 4)">+4</button>
               </div>
             </div>
             <button class="debug-btn debug-reset" onclick="resetDebug()">Reset to 0</button>
@@ -1014,17 +1005,13 @@
 
           <div class="sprite-container" id="tamaPreviewField">
             <div class="sprite-grid">
-              <img id="TamaColor" alt="" src="" width="130" height="130" class="base-transform" />
-              <img id="TamaBody" src="" alt="" width="130" height="130" class="base-transform" />
-              <img id="TamaEyes" src="" alt="" width="130" height="130" />
-              <img id="TamaFace" src="" alt="" width="130" height="130" class="base-transform" />
+              <img id="TamaSprite" class="sprite-tama" alt="" width="130" height="130" />
             </div>
+            <button class="modal-btn sprite-download" onclick="downloadPreviewSprite('TamaSprite')" title="Download this Tama's sprite" aria-label="Download this Tama's sprite">⬇</button>
           </div>
           <div class="sprite-container cell-bg">
             <div class="sprite-grid">
-              <img id="CellBase" src="images/cell/base.png" alt="" width="130" height="130" style="transform: translate(50%, 50%);" />
-              <img id="CellEyes" src="" alt="" width="130" height="130" />
-              <img id="CellFace" src="images/cell/face.png" alt="" width="130" height="130" style="transform: translate(50%, 50%);" />
+              <img id="CellSprite" class="sprite-cell" alt="" width="130" height="130" />
             </div>
             <div class="cell-icons" id="cellIcons"></div>
           </div>
@@ -1112,6 +1099,7 @@
         <span class="tree-toolbar-spacer"></span>
         <button class="modal-btn" onclick="renameTree()">✎ Rename</button>
         <button class="modal-btn" onclick="exportTree()">⬆ Export</button>
+        <button class="modal-btn" id="treeImageBtn" onclick="downloadTreeImage()" title="Save this tree as a picture">🖼 Save Image</button>
         <button class="modal-btn close" onclick="deleteTree()">🗑 Delete</button>
       </div>
 
@@ -2074,23 +2062,15 @@
         
         const eyeX = data.offsets ? data.offsets.x : 0;
         const eyeY = data.offsets ? data.offsets.y : 0;
-        
+
         const card = document.createElement('div');
         card.className = `tama-card ${isSelected ? 'selected' : ''}`;
         
-        // Using standard grid transforms, which are perfectly consistent
         card.innerHTML = `
-          <div class="mini-sprite">
-            <div class="mini-sprite-inner">
-              <img class="card-color" alt="" style="transform: translate(22%, 75%);" />
-              <img loading="lazy" src="images/tamas/${tama.id}/base.png" style="transform: translate(22%, 75%);" />
-              <img loading="lazy" src="images/tamas/${tama.id}/eyes.png" style="transform: translate(22%, 75%) translate(${eyeX}px, ${eyeY}px);" />
-              <img loading="lazy" src="images/tamas/${tama.id}/face.png" style="transform: translate(22%, 75%);" />
-            </div>
-          </div>
+          <div class="mini-sprite"><img alt="" width="130" height="130" /></div>
           <div class="tama-name">${tama.name}</div>
         `;
-        applyTint(card.querySelector('.card-color'), `images/tamas/${tama.id}/color.png`, tamaColorHex(tama.id));
+        renderTama(card.querySelector('.mini-sprite img'), tama.id, tama.id, tamaColorHex(tama.id), eyeX, eyeY);
         card.onclick = () => selectTama(tama.id);
         grid.appendChild(card);
       });
@@ -2168,15 +2148,8 @@
       const wrap = document.createElement('div');
       wrap.className = 'mini-preview';
       if (background) wrap.style.backgroundImage = `url('${background}')`;
-      wrap.innerHTML = `
-        <div class="sprite-grid">
-          <img class="sp-color base-transform" alt="" width="130" height="130" />
-          <img class="base-transform" alt="" width="130" height="130" src="images/tamas/${bodyId}/base.png" />
-          <img alt="" width="130" height="130" src="images/tamas/${eyesId}/eyes.png"
-               style="transform: translate(50%, 95%) translate(${ox}px, ${oy}px);" />
-          <img class="base-transform" alt="" width="130" height="130" src="images/tamas/${bodyId}/face.png" />
-        </div>`;
-      applyTint(wrap.querySelector('.sp-color'), `images/tamas/${bodyId}/color.png`, colorHex);
+      wrap.innerHTML = '<div class="sprite-grid"><img class="sprite-tama" alt="" width="130" height="130" /></div>';
+      renderTama(wrap.querySelector('img'), bodyId, eyesId, colorHex, ox, oy);
       return wrap;
     }
 
@@ -2604,18 +2577,25 @@
     }
 
     // Export the selected tree as a JSON file (trees are always saved in the browser as well)
+    // A file name made safe for downloads: letters, digits, spaces -> underscores
+    const safeFileName = (name, fallback) => String(name).replace(/[^a-z0-9 _-]+/gi, '').trim().replace(/\s+/g, '_') || fallback;
+
+    function downloadBlob(blob, fileName) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
     function exportTree() {
       const tree = currentTree();
       saveTrees();
       const data = { format: TREE_FILE_FORMAT, version: 2, name: tree.name, shell: tree.shell, exportedAt: new Date().toISOString(), lines: tree.lines, members: tree.members };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${tree.name.replace(/[^a-z0-9 _-]+/gi, '').trim().replace(/\s+/g, '_') || 'family_tree'}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      downloadBlob(blob, `${safeFileName(tree.name, 'family_tree')}.json`);
     }
 
     // Import a tree file as a new tree; ids are regenerated so it never clashes with existing trees
@@ -3215,6 +3195,40 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       svg.appendChild(path);
     }
 
+    // Pair links and parent -> child links as SVG path data, plus where each pair's 💕 goes
+    function treeLinks(tree, pos) {
+      const centerX = id => pos[id].x + TREE.W / 2;
+      // A pair's link: side to side (through the gap between branches), or straight down when both share a branch
+      const pairGeom = (aId, bId) => {
+        const [l, r] = [aId, bId].sort((a, b) => pos[a].x - pos[b].x || pos[a].y - pos[b].y);
+        if (pos[l].x === pos[r].x) {
+          const x = centerX(l), y1 = pos[l].y + TREE.H, y2 = pos[r].y;
+          return { a: l, b: r, d: `M${x} ${y1} V${y2}`, x, y: (y1 + y2) / 2, startY: y2 + TREE.H };
+        }
+        const x1 = pos[l].x + TREE.W, x2 = pos[r].x, y1 = pos[l].y + TREE.H / 2, y2 = pos[r].y + TREE.H / 2, mx = (x1 + x2) / 2;
+        return { a: l, b: r, d: `M${x1} ${y1} H${mx} V${y2} H${x2}`, x: mx, y: (y1 + y2) / 2, startY: (y1 + y2) / 2 };
+      };
+      const paths = [], hearts = [];
+      tree.members.forEach(m => {
+        if (m.partner && m.id < m.partner && pos[m.partner]) {
+          const g = pairGeom(m.id, m.partner);
+          paths.push({ d: g.d, cls: 'pair' });
+          hearts.push(g);
+        }
+        if (m.parents.length && m.parents.every(p => pos[p])) {
+          // From a solo parent's bottom (or the pair's 💕, or the lower partner when they share a branch)
+          // down to the gap above the child, across, then down into the child
+          const solo = m.parents.length === 1 ? m.parents[0] : null;
+          const g = solo ? null : pairGeom(m.parents[0], m.parents[1]);
+          const sx = solo ? centerX(solo) : g.x;
+          const sy = solo ? pos[solo].y + TREE.H : g.startY;
+          const top = pos[m.id].y;
+          paths.push({ d: `M${sx} ${sy} V${top - TREE.ROW_GAP / 2} H${centerX(m.id)} V${top}`, cls: 'child' });
+        }
+      });
+      return { paths, hearts };
+    }
+
     function renderFamilyTree(focusId) {
       renderTreeTabs();
       renderShellPicker();
@@ -3224,6 +3238,7 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       canvas.classList.add('has-shell'); // no shell: the default field behind the grid
       canvas.style.setProperty('--tree-field', `url('${shell ? `images/fields/${shell.field}.png` : DEFAULT_FIELD_IMAGE}')`);
       document.getElementById('addTreeLineBtn').disabled = !tree.members.length; // branches only appear once the tree has a Tama
+      document.getElementById('treeImageBtn').disabled = !tree.members.length;
       const banner = document.getElementById('treeConnectBanner');
       canvas.innerHTML = '';
 
@@ -3285,35 +3300,8 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       svg.setAttribute('class', 'tree-lines');
       svg.setAttribute('width', width);
       svg.setAttribute('height', height);
-      const centerX = id => pos[id].x + TREE.W / 2;
-      // A pair's link: side to side (through the gap between branches), or straight down when both share a branch
-      const pairGeom = (aId, bId) => {
-        const [l, r] = [aId, bId].sort((a, b) => pos[a].x - pos[b].x || pos[a].y - pos[b].y);
-        if (pos[l].x === pos[r].x) {
-          const x = centerX(l), y1 = pos[l].y + TREE.H, y2 = pos[r].y;
-          return { a: l, b: r, d: `M${x} ${y1} V${y2}`, x, y: (y1 + y2) / 2, startY: y2 + TREE.H };
-        }
-        const x1 = pos[l].x + TREE.W, x2 = pos[r].x, y1 = pos[l].y + TREE.H / 2, y2 = pos[r].y + TREE.H / 2, mx = (x1 + x2) / 2;
-        return { a: l, b: r, d: `M${x1} ${y1} H${mx} V${y2} H${x2}`, x: mx, y: (y1 + y2) / 2, startY: (y1 + y2) / 2 };
-      };
-      const hearts = [];
-      tree.members.forEach(m => {
-        if (m.partner && m.id < m.partner && pos[m.partner]) {
-          const g = pairGeom(m.id, m.partner);
-          svgPath(svg, g.d, 'pair');
-          hearts.push(g);
-        }
-        if (m.parents.length && m.parents.every(p => pos[p])) {
-          // From a solo parent's bottom (or the pair's 💕, or the lower partner when they share a branch)
-          // down to the gap above the child, across, then down into the child
-          const solo = m.parents.length === 1 ? m.parents[0] : null;
-          const g = solo ? null : pairGeom(m.parents[0], m.parents[1]);
-          const sx = solo ? centerX(solo) : g.x;
-          const sy = solo ? pos[solo].y + TREE.H : g.startY;
-          const top = pos[m.id].y;
-          svgPath(svg, `M${sx} ${sy} V${top - TREE.ROW_GAP / 2} H${centerX(m.id)} V${top}`, 'child');
-        }
-      });
+      const { paths, hearts } = treeLinks(tree, pos);
+      paths.forEach(p => svgPath(svg, p.d, p.cls));
       stage.appendChild(svg);
 
       // 💕 between partners: view their possible babies in the Gene Mixer
@@ -3423,6 +3411,275 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       if (focusId && pos[focusId]) {
         canvas.scrollTo({ left: pos[focusId].x - canvas.clientWidth / 2 + TREE.W / 2, top: pos[focusId].y - 60, behavior: 'smooth' });
       }
+    }
+
+    // --- Family tree as a picture ---
+    // Redraws the tree on a canvas from the same layout as the page (no editing buttons), under a
+    // title, over the shell's field and grid, then downloads it as a PNG.
+    const TREE_IMG = { SCALE: 2, TITLE_H: 84, FRAME: 5, RING: 3, SIDE_PAD: 24 };
+    const TREE_IMG_FONT = {
+      title: '26px DotGothic16, "M PLUS Rounded 1c", monospace',
+      subtitle: '16px DotGothic16, "M PLUS Rounded 1c", monospace',
+      branch: '13.6px DotGothic16, "M PLUS Rounded 1c", monospace',
+      name: size => `${size}px DotGothic16, "M PLUS Rounded 1c", monospace`,
+      species: '800 11.52px "M PLUS Rounded 1c", sans-serif',
+      sub: '500 11.2px "M PLUS Rounded 1c", sans-serif',
+      heart: '16px sans-serif'
+    };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // Split text into lines no wider than maxW (long words are broken by letter)
+    function wrapText(ctx, text, maxW) {
+      const lines = [];
+      let line = '';
+      const push = word => {
+        const tryLine = line ? line + ' ' + word : word;
+        if (ctx.measureText(tryLine).width <= maxW) { line = tryLine; return; }
+        if (line) lines.push(line);
+        line = '';
+        if (ctx.measureText(word).width <= maxW) { line = word; return; }
+        for (const ch of word) {
+          if (ctx.measureText(line + ch).width > maxW && line) { lines.push(line); line = ''; }
+          line += ch;
+        }
+      };
+      String(text).split(/\s+/).filter(Boolean).forEach(push);
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    }
+
+    // Shorten text with an ellipsis to fit maxW
+    function fitText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    }
+
+    // An image drawn to fill a box, cropped to keep its shape (CSS background-size: cover)
+    function drawCover(ctx, img, x, y, w, h) {
+      const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    }
+
+    // Text with a navy outline, like the page's white headings
+    function outlinedText(ctx, text, x, y, fill, line) {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = line;
+      ctx.fillStyle = line;
+      ctx.fillText(text, x, y + 3); // drop shadow
+      ctx.strokeText(text, x, y + 3);
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = fill;
+      ctx.fillText(text, x, y);
+    }
+
+    async function downloadTreeImage() {
+      const tree = currentTree();
+      if (!tree.members.length) return;
+      const btn = document.getElementById('treeImageBtn');
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Saving...';
+      try {
+        const canvas = await drawTreeImage(tree);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        downloadBlob(blob, `${safeFileName(tree.name, 'family')}_family_tree.png`);
+      } finally {
+        btn.textContent = label;
+        btn.disabled = !currentTree().members.length;
+      }
+    }
+
+    async function drawTreeImage(tree) {
+      const C = {
+        line: cssVar('--line'), ink: cssVar('--ink'), inkSoft: cssVar('--ink-soft'), cream: cssVar('--cream'),
+        card: cssVar('--card'), cardFrame: cssVar('--card-frame'), frameY: cssVar('--frame-y'), pink: cssVar('--pink'),
+        selY: cssVar('--sel-y'), shadow: 'rgba(0, 0, 50, 0.45)'
+      };
+      await Promise.all(Object.values(TREE_IMG_FONT).map(f => document.fonts.load(typeof f === 'function' ? f(14.4) : f, 'AaFamily Tree')));
+
+      const { pos, colX, width, height } = layoutTree(tree);
+      const { paths, hearts } = treeLinks(tree, pos);
+      const shell = shellById(tree.shell);
+
+      // Everything the picture needs, loaded up front
+      const load = src => loadImage(src).catch(() => null);
+      const memberBg = m => (isLabOnly(m.tama) ? DEFAULT_FIELD_IMAGE : fieldImage(m.field));
+      const [fieldImg, boxBgs, sprites] = await Promise.all([
+        load(shell ? `images/fields/${shell.field}.png` : DEFAULT_FIELD_IMAGE),
+        Promise.all(tree.members.map(m => load(memberBg(m)))),
+        Promise.all(tree.members.map(m => {
+          const body = tamaData[m.tama];
+          const ox = body && body.offsets ? body.offsets.x : 0;
+          const oy = body && body.offsets ? body.offsets.y : 0;
+          const { key, layers } = tamaSprite(m.tama, resolveEyes(m), resolveColorHex(m), ox, oy);
+          return composeSprite(key, layers).then(load);
+        }))
+      ]);
+
+      // Size: the tree, with room for the title (and a title wider than the tree)
+      const titleText = `"${tree.name}"`;
+      const measure = document.createElement('canvas').getContext('2d');
+      measure.font = TREE_IMG_FONT.title;
+      const inset = TREE_IMG.FRAME + TREE_IMG.RING;
+      const W = Math.ceil(Math.max(width, measure.measureText(titleText).width + TREE_IMG.SIDE_PAD * 2) + inset * 2);
+      const H = Math.ceil(TREE_IMG.TITLE_H + height + inset * 2);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * TREE_IMG.SCALE;
+      canvas.height = H * TREE_IMG.SCALE;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(TREE_IMG.SCALE, TREE_IMG.SCALE);
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+
+      // Background: the shell's field (pixelated), darkened, with the soft white grid
+      ctx.imageSmoothingEnabled = false;
+      if (fieldImg) drawCover(ctx, fieldImg, 0, 0, W, H);
+      ctx.fillStyle = 'rgba(0, 0, 60, 0.35)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      for (let x = 0; x < W; x += 16) ctx.fillRect(x, 0, 1, H);
+      for (let y = 0; y < H; y += 16) ctx.fillRect(0, y, W, 1);
+      ctx.imageSmoothingEnabled = true;
+
+      // Frame: navy edge and yellow border, like the tree on the page
+      ctx.lineWidth = TREE_IMG.RING;
+      ctx.strokeStyle = C.line;
+      ctx.strokeRect(TREE_IMG.RING / 2, TREE_IMG.RING / 2, W - TREE_IMG.RING, H - TREE_IMG.RING);
+      ctx.lineWidth = TREE_IMG.FRAME;
+      ctx.strokeStyle = C.frameY;
+      ctx.strokeRect(TREE_IMG.RING + TREE_IMG.FRAME / 2, TREE_IMG.RING + TREE_IMG.FRAME / 2, W - TREE_IMG.RING * 2 - TREE_IMG.FRAME, H - TREE_IMG.RING * 2 - TREE_IMG.FRAME);
+
+      // Title: the tree's name, then "Family Tree"
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = TREE_IMG_FONT.title;
+      outlinedText(ctx, titleText, W / 2, inset + 40, '#fff', C.line);
+      ctx.font = TREE_IMG_FONT.subtitle;
+      outlinedText(ctx, 'Family Tree', W / 2, inset + 66, C.selY, C.line);
+
+      // The tree, centered under the title
+      ctx.save();
+      ctx.translate(Math.round((W - width) / 2), inset + TREE_IMG.TITLE_H);
+
+      // Branch columns and their name cards
+      tree.lines.forEach((line, i) => {
+        const x = colX(i);
+        ctx.beginPath();
+        ctx.roundRect(x + 1, TREE.PAD + 1, TREE.COL_W - 2, height - TREE.PAD * 2 - 2, 11);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+        ctx.fill();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = TREE_IMG_FONT.branch;
+        const text = fitText(ctx, line.name, 150 - 24);
+        const pillW = ctx.measureText(text).width + 24, pillH = 26;
+        const cardW = pillW + 10, cardH = pillH + 10;
+        const cx = x + (TREE.COL_W - cardW) / 2, cy = TREE.PAD + 6;
+        ctx.fillStyle = C.shadow;
+        ctx.beginPath(); ctx.roundRect(cx, cy + 4, cardW, cardH, 10); ctx.fill();
+        ctx.fillStyle = C.line;
+        ctx.beginPath(); ctx.roundRect(cx, cy, cardW, cardH, 10); ctx.fill();
+        ctx.fillStyle = C.cream;
+        ctx.beginPath(); ctx.roundRect(cx + 2, cy + 2, cardW - 4, cardH - 4, 8); ctx.fill();
+        ctx.fillStyle = C.line;
+        ctx.beginPath(); ctx.roundRect(cx + 5, cy + 5, pillW, pillH, 8); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.roundRect(cx + 7, cy + 7, pillW - 4, pillH - 4, 6); ctx.fill();
+        ctx.fillStyle = C.ink;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, cx + cardW / 2, cy + cardH / 2 + 1);
+      });
+
+      // Links: navy shadow and outline under white (child) and pink (pair) lines
+      const linkPaths = paths.map(p => ({ path: new Path2D(p.d), w: p.cls === 'pair' ? 5 : 4, color: p.cls === 'pair' ? C.pink : '#fff' }));
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = C.line;
+      ctx.save();
+      ctx.translate(0, 2);
+      linkPaths.forEach(l => { ctx.lineWidth = l.w + 4; ctx.stroke(l.path); });
+      ctx.restore();
+      linkPaths.forEach(l => { ctx.lineWidth = l.w + 4; ctx.stroke(l.path); });
+      linkPaths.forEach(l => { ctx.lineWidth = l.w; ctx.strokeStyle = l.color; ctx.stroke(l.path); });
+
+      // 💕 between partners
+      hearts.forEach(h => {
+        ctx.fillStyle = C.shadow;
+        ctx.beginPath(); ctx.arc(h.x, h.y + 4, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = C.line;
+        ctx.beginPath(); ctx.arc(h.x, h.y, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(h.x, h.y, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.font = TREE_IMG_FONT.heart;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('💕', h.x, h.y + 1);
+      });
+
+      // Tama cards
+      tree.members.forEach((m, i) => {
+        const { x, y } = pos[m.id];
+        ctx.fillStyle = C.shadow;
+        ctx.beginPath(); ctx.roundRect(x - 3, y + 1, TREE.W + 6, TREE.H + 6, 15); ctx.fill();
+        ctx.fillStyle = C.line;
+        ctx.beginPath(); ctx.roundRect(x - 3, y - 3, TREE.W + 6, TREE.H + 6, 15); ctx.fill();
+        ctx.fillStyle = C.cardFrame;
+        ctx.beginPath(); ctx.roundRect(x, y, TREE.W, TREE.H, 12); ctx.fill();
+        ctx.fillStyle = C.card;
+        ctx.beginPath(); ctx.roundRect(x + 4, y + 4, TREE.W - 8, TREE.H - 8, 8); ctx.fill();
+
+        // Picture: navy ring, yellow frame, the field, then the Tama (the page's 260px preview at 0.46)
+        const k = 0.46, outer = (260 + 16) * k, ring = 5 * k, frame = 8 * k, inner = 260 * k;
+        const px = x + (TREE.W - outer) / 2, py = y + 14;
+        ctx.fillStyle = C.line;
+        ctx.beginPath(); ctx.roundRect(px - ring, py - ring, outer + ring * 2, outer + ring * 2, 10 * k + ring); ctx.fill();
+        ctx.fillStyle = C.frameY;
+        ctx.beginPath(); ctx.roundRect(px, py, outer, outer, 10 * k); ctx.fill();
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(px + frame, py + frame, inner, inner, 2 * k); ctx.clip();
+        ctx.fillStyle = '#dff1ff';
+        ctx.fillRect(px + frame, py + frame, inner, inner);
+        ctx.imageSmoothingEnabled = false;
+        if (boxBgs[i]) drawCover(ctx, boxBgs[i], px + frame, py + frame, inner, inner);
+        if (sprites[i]) ctx.drawImage(sprites[i], px + frame + 65 * k, py + frame + 124 * k, 130 * k, 130 * k);
+        ctx.imageSmoothingEnabled = true;
+        ctx.restore();
+
+        // Name, species under a nickname, then the field. A long name shrinks to stay on one line
+        // (two lines only without a nickname), so everything fits inside the card.
+        const textW = TREE.W - 24, cx = x + TREE.W / 2;
+        let ty = py + outer + 4;
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = C.ink;
+        const nameText = m.nickname || tamaName(m.tama);
+        let size = 14.4;
+        ctx.font = TREE_IMG_FONT.name(size);
+        while (size > 10 && ctx.measureText(nameText).width > textW) ctx.font = TREE_IMG_FONT.name(size -= 0.5);
+        const nameLines = ctx.measureText(nameText).width <= textW ? [nameText] : wrapText(ctx, nameText, textW).slice(0, m.nickname ? 1 : 2);
+        if (nameLines.join(' ') !== nameText) nameLines[nameLines.length - 1] = fitText(ctx, nameLines[nameLines.length - 1] + '…', textW);
+        nameLines.forEach(l => { ctx.fillText(l, cx, ty + 1 + (14.4 - size) / 2); ty += 16.5; });
+        ctx.fillStyle = C.inkSoft;
+        if (m.nickname) {
+          ty += 2;
+          ctx.font = TREE_IMG_FONT.species;
+          ctx.fillText(fitText(ctx, tamaName(m.tama), textW), cx, ty);
+          ty += 12.7;
+        }
+        ty += 4;
+        ctx.font = TREE_IMG_FONT.sub;
+        ctx.fillText(m.field !== null ? FIELD_LABELS[m.field] : 'No field', cx, ty);
+      });
+      ctx.restore();
+      return canvas;
     }
 
     // 💕: load a pair into the Gene Mixer as Parent 1 and Parent 2 (with their eyes/color overrides)
@@ -3631,13 +3888,90 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       return tintCache[key];
     }
 
-    // Set an <img> to a tinted sprite, ignoring results that arrive after the img was given another sprite
-    function applyTint(imgEl, src, hex) {
-      const token = `${src}|${hex}`;
-      imgEl.dataset.tint = token;
-      tintSprite(src, hex).then(url => {
-        if (imgEl.dataset.tint === token) imgEl.src = url;
+    // --- SPRITE COMPOSITOR ---
+    // Every Tama and Tama Cell is drawn from layers (color, body, eyes, face) flattened on the fly
+    // into one 65x65 PNG, the sprites' native size. CSS scales the result up (pixelated) where shown.
+    // Eye offsets in tama_defs.json are in 2x display pixels, so they are halved and rounded here.
+    const SPRITE_SIZE = 65;
+    const CELL_EYES_Y = -4; // the cell's eyes sit a little higher than its body
+    const LOADING_GIF = 'images/loading.gif'; // shown in place of a sprite until it is composed
+    const composeCache = {};
+    const composedUrls = {}; // finished sprites, so cached ones are shown at once without the loading gif
+    let composeSeq = 0;
+    const toNative = v => Math.round(v / 2);
+
+    // layers: [{ src, x, y }] bottom to top; src is a URL or a promise of one. Missing layers are skipped.
+    function composeSprite(key, layers) {
+      if (!composeCache[key]) {
+        composeCache[key] = Promise.all(layers.map(l => Promise.resolve(l.src).then(loadImage).catch(() => null))).then(imgs => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = SPRITE_SIZE;
+          const ctx = canvas.getContext('2d');
+          imgs.forEach((img, i) => { if (img) ctx.drawImage(img, layers[i].x || 0, layers[i].y || 0); });
+          return (composedUrls[key] = canvas.toDataURL('image/png'));
+        });
+      }
+      return composeCache[key];
+    }
+
+    // Put a composed sprite in an <img>, showing the loading gif until it is ready and
+    // ignoring results that arrive after the img was given another sprite
+    function showComposed(imgEl, key, layers) {
+      imgEl.dataset.spriteKey = key;
+      if (composedUrls[key]) {
+        imgEl.dataset.compose = '';
+        imgEl.src = composedUrls[key];
+        return;
+      }
+      imgEl.src = LOADING_GIF;
+      const seq = String(++composeSeq);
+      imgEl.dataset.compose = seq;
+      composeSprite(key, layers).then(url => { if (imgEl.dataset.compose === seq) imgEl.src = url; });
+    }
+
+    // A Tama: body/face/color from bodyId, eyes from eyesId, eyes shifted by the body's offsets (display px)
+    function tamaSprite(bodyId, eyesId, colorHex, ox, oy) {
+      const ex = toNative(ox), ey = toNative(oy);
+      return {
+        key: `tama|${bodyId}|${eyesId}|${colorHex}|${ex}|${ey}`,
+        layers: [
+          { src: tintSprite(`images/tamas/${bodyId}/color.png`, colorHex) },
+          { src: `images/tamas/${bodyId}/base.png` },
+          { src: `images/tamas/${eyesId}/eyes.png`, x: ex, y: ey },
+          { src: `images/tamas/${bodyId}/face.png` }
+        ]
+      };
+    }
+
+    function renderTama(imgEl, bodyId, eyesId, colorHex, ox, oy) {
+      const { key, layers } = tamaSprite(bodyId, eyesId, colorHex, ox, oy);
+      imgEl.dataset.tama = bodyId; // for downloading the sprite
+      showComposed(imgEl, key, layers);
+    }
+
+    // ⬇ on a preview: the Tama's sprite as a PNG with a clear background, enlarged with sharp pixels
+    const SPRITE_DOWNLOAD_SCALE = 4;
+    function downloadPreviewSprite(imgId) {
+      const imgEl = document.getElementById(imgId);
+      const key = imgEl.dataset.spriteKey;
+      if (!key || !composeCache[key] || imgEl.style.visibility === 'hidden') return;
+      composeCache[key].then(loadImage).then(img => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = SPRITE_SIZE * SPRITE_DOWNLOAD_SCALE;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => downloadBlob(blob, `${safeFileName(tamaName(imgEl.dataset.tama), 'tama')}.png`), 'image/png');
       });
+    }
+
+    // A Tama Cell: the shared cell body and face with the given Tama's eyes
+    function renderCell(imgEl, eyesId) {
+      showComposed(imgEl, `cell|${eyesId}`, [
+        { src: 'images/cell/base.png' },
+        { src: `images/tamas/${eyesId}/eyes.png`, y: CELL_EYES_Y },
+        { src: 'images/cell/face.png' }
+      ]);
     }
 
     function updateStage(stageNum) {
@@ -3688,12 +4022,7 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       const stageNames = orList(stageTamas.map(id => (tamaData[id] ? tamaData[id].name : id)));
       document.getElementById('currentTamaName').innerHTML = `Current Tama:<br>${stageNames}`;
 
-      document.getElementById('TamaBody').src = `images/tamas/${currentTamaId}/base.png`;
-      document.getElementById('TamaFace').src = `images/tamas/${currentTamaId}/face.png`;
-
       const eyesSourceId = appState.eyesOverride === 'default' ? currentTamaId : appState.eyesOverride;
-      document.getElementById('TamaEyes').src = `images/tamas/${eyesSourceId}/eyes.png`;
-      document.getElementById('CellEyes').src = `images/tamas/${eyesSourceId}/eyes.png`;
 
       const savedX = currentTamaData.offsets ? currentTamaData.offsets.x : 0;
       const savedY = currentTamaData.offsets ? currentTamaData.offsets.y : 0;
@@ -3701,13 +4030,11 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       const eyeY = savedY + debugY;
       renderDebugReadout(savedX, savedY);
 
-      // Main view uses the standard transform + debug offsets
-      document.getElementById('TamaEyes').style.transform = `translate(50%, 95%) translate(${eyeX}px, ${eyeY}px)`;
-      document.getElementById('CellEyes').style.transform = `translate(50%, 44.5%)`;
-
       appState.shownTamaId = currentTamaId; // the color picker's Default shows this Tama's color
       const hexColor = resolveColor(currentTamaId, appState.colorOverride);
-      applyTint(document.getElementById('TamaColor'), `images/tamas/${currentTamaId}/color.png`, hexColor);
+      // Main view uses the saved offsets + debug nudge
+      renderTama(document.getElementById('TamaSprite'), currentTamaId, eyesSourceId, hexColor, eyeX, eyeY);
+      renderCell(document.getElementById('CellSprite'), eyesSourceId);
     }
 
     // --- CALCULATOR ---
@@ -4138,22 +4465,18 @@ Their links to Tamas in other branches are removed too. This can't be undone.`
       const shown = tamaId && tamaData[tamaId] ? tamaId : null;
       document.getElementById('calcAddToTreeBtn').style.display = calcState.stage === 3 && shown ? '' : 'none';
       document.getElementById('calcTamaName').innerHTML = `Current Tama:<br>${shown ? tamaName(shown) : 'Unknown'}`;
-      ['CalcColor', 'CalcBody', 'CalcEyes', 'CalcFace', 'CalcCellEyes'].forEach(id => {
+      ['CalcSprite', 'CalcCell', 'calcSpriteDownload'].forEach(id => {
         document.getElementById(id).style.visibility = shown ? '' : 'hidden';
       });
       if (!shown) return;
 
       const data = tamaData[shown];
-      document.getElementById('CalcBody').src = `images/tamas/${shown}/base.png`;
-      document.getElementById('CalcFace').src = `images/tamas/${shown}/face.png`;
       const eyesId = calcState.eyesOverride === 'default' ? shown : calcState.eyesOverride;
-      document.getElementById('CalcEyes').src = `images/tamas/${eyesId}/eyes.png`;
-      document.getElementById('CalcCellEyes').src = `images/tamas/${eyesId}/eyes.png`;
       const ox = data.offsets ? data.offsets.x : 0;
       const oy = data.offsets ? data.offsets.y : 0;
-      document.getElementById('CalcEyes').style.transform = `translate(50%, 95%) translate(${ox}px, ${oy}px)`;
       calcState.shownTamaId = shown; // the color picker's Default shows this Tama's color
-      applyTint(document.getElementById('CalcColor'), `images/tamas/${shown}/color.png`, resolveColor(shown, calcState.colorOverride));
+      renderTama(document.getElementById('CalcSprite'), shown, eyesId, resolveColor(shown, calcState.colorOverride), ox, oy);
+      renderCell(document.getElementById('CalcCell'), eyesId);
     }
 
     function initCalculator() {
