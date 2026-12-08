@@ -1083,8 +1083,8 @@
           <button class="select-trigger" id="treePickerBtn" title="Choose a family tree" aria-label="Choose a family tree" onclick="toggleCalcMenu('treePickerMenu', event)"></button>
           <div class="shell-menu" id="treePickerMenu"></div>
         </div>
-        <button class="modal-btn" onclick="createTree()">＋ New Tree</button>
-        <button class="modal-btn" onclick="document.getElementById('treeImportInput').click()">⬇ Import</button>
+        <button class="modal-btn" onclick="createTree()">➕ New Tree</button>
+        <button class="modal-btn" onclick="document.getElementById('treeImportInput').click()">📥 Import</button>
         <input type="file" id="treeImportInput" accept=".json,application/json" hidden onchange="importTree(this)">
       </div>
 
@@ -1097,10 +1097,10 @@
           <div class="shell-menu" id="shellMenu"></div>
         </div>
         <span class="tree-toolbar-spacer"></span>
-        <button class="modal-btn" onclick="renameTree()">✎ Rename</button>
-        <button class="modal-btn" onclick="exportTree()">⬆ Export</button>
-        <button class="modal-btn" id="treeImageBtn" onclick="downloadTreeImage()" title="Save this tree as a picture">🖼 Save Image</button>
-        <button class="modal-btn close" onclick="deleteTree()">🗑 Delete</button>
+        <button class="modal-btn" onclick="renameTree()">✏️ Rename</button>
+        <button class="modal-btn" onclick="exportTree()">📤 Export</button>
+        <button class="modal-btn" id="treeImageBtn" onclick="downloadTreeImage()" title="Save this tree as a picture">🖼️ Save Image</button>
+        <button class="modal-btn close" onclick="deleteTree()">🗑️ Delete</button>
       </div>
 
       <div class="tree-connect-banner" id="treeConnectBanner"></div>
@@ -1154,7 +1154,7 @@
         <div class="dialog-parents" id="treeDialogParents"></div>
       </div>
       <div class="dialog-actions">
-        <button class="modal-btn close" id="treeDeleteBtn" onclick="deleteTreeMember()">🗑 Remove from Tree</button>
+        <button class="modal-btn close" id="treeDeleteBtn" onclick="deleteTreeMember()">🗑️ Remove from Tree</button>
         <span class="tree-toolbar-spacer"></span>
         <button class="modal-btn" onclick="closeTreeDialog()">Cancel</button>
         <button class="pixel-btn" onclick="saveTreeDialog()">Save</button>
@@ -1813,6 +1813,7 @@
         <h4>Current Stage</h4>
         <ul>
           <li>Pick the stage your Tama is in: Baby, Kid, Young or Adult. The box below says what it is now, what it grows into next, and the whole line.</li>
+          <li><b>⬇</b> in the corner of the preview downloads the Tama's sprite, with its eyes and color, as a PNG.</li>
           <li>On the <b>Adult</b> stage, <b>Add to Family Tree</b> saves it to one of your trees.</li>
         </ul>
         <h4>Your Tama Cells</h4>
@@ -1836,6 +1837,7 @@
         <h4>Current Stage</h4>
         <ul>
           <li>Step through Baby, Kid, Young and Adult to see what to do at each stage: the field, the foods to feed and the care needed.</li>
+          <li><b>⬇</b> in the corner of the preview downloads the Tama's sprite, with its eyes and color, as a PNG.</li>
           <li>On the <b>Adult</b> stage, <b>Add to Family Tree</b> saves it to one of your trees.</li>
         </ul>
         <h4>On a phone</h4>
@@ -1861,6 +1863,7 @@
           <li>Switch trees with the tabs at the top (a drop-down on a phone). <b>New Tree</b> makes another one.</li>
           <li><b>Choose Shell</b> sets the tree's Paradise version and its background.</li>
           <li><b>Export</b> saves the tree as a file and <b>Import</b> loads one back: use them to keep a backup or move trees to another device.</li>
+          <li><b>Save Image</b> downloads the tree as a picture to share, with its name at the top and its shell's background.</li>
           <li><b>Rename</b> and <b>Delete</b> change the tree you're viewing.</li>
         </ul>
         <h4>Adding Tamas</h4>

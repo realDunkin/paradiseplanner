@@ -38,12 +38,13 @@ Already raising a Tama? Copy what your device shows and see where it is headed.
 - Pick your Paradise version (shell) and the field your Baby lives in.
 - Enter your Tama Cells for the current stage: food cells (Kid), max care and care mistakes (Kid and Young), and connections for the secret Tama (Young).
 - See the current Tama, what it grows into next, and the whole line from Baby to Adult.
+- Download the previewed Tama's sprite as a PNG.
 - Add the resulting Adult to a family tree.
 
 <p align="center"><img src="docs/screenshots/calculator.png" alt="Calculator tab" width="800"></p>
 
 ### 📈 Step-by-Step
-Know which Adult you want? Pick it, choose one of its paths, and get a stage-by-stage guide: the field, the foods to feed, and the care needed at each stage.
+Know which Adult you want? Pick it, choose one of its paths, and get a stage-by-stage guide: the field, the foods to feed, and the care needed at each stage. The ⬇ button on the preview downloads the Tama's sprite as a PNG.
 
 <p align="center"><img src="docs/screenshots/step-by-step.png" alt="Step-by-Step tab" width="800"></p>
 
@@ -58,6 +59,7 @@ Keep a record of your Tamas and how they are related.
 - Branches (columns) and rows, where each row is a generation: partners share a row, and a child sits on the row right under its parents.
 - Pair Tamas, link children, move Tamas between rows and branches (linked Tamas move together), duplicate and unlink.
 - Export a tree as a JSON file and import it again, as a backup or to move it to another device.
+- Save a tree as a PNG picture, with its name at the top and its shell's background, to share it.
 
 <p align="center"><img src="docs/screenshots/family-tree.png" alt="Family Tree tab" width="800"></p>
 
@@ -93,6 +95,7 @@ Then open <http://localhost:8123>.
 | `images/fields/` | Field backgrounds (`default.png` for no field) |
 | `images/shells/` | Paradise version (shell) icons |
 | `images/cell/` | The Tama Cell picture and its food and care icons |
+| `images/loading.gif` | Shown while a Tama's sprite is being put together |
 | `images/foods/` | Food icons |
 | `sounds/` | Sound effects |
 | `docs/` | README banner and screenshots |
@@ -161,7 +164,7 @@ Then open <http://localhost:8123>.
 
 - `stage`: 0 Baby, 1 Kid, 2 Young, 3 Adult. Raisable Adults are stage 3 with at least one path.
 - `color`: the Tama's body color, one of the 16 keys in `COLOR_RAMPS` in `index.html`.
-- `offsets`: nudges the eyes layer so borrowed eyes line up on this body.
+- `offsets`: nudges the eyes layer so borrowed eyes line up on this body. Measured in preview pixels, which are 2 per sprite pixel (so `6` moves the eyes 3 sprite pixels).
 - `data.path`: one entry per way to raise the Tama. Steps `"0"`, `"1"` and `"2"` are the Baby, Kid and Young stages, and each `method` says what that stage needs:
   - `field`: the field index (0 Land, 1 Water, 2 Sky, 3 Forest, 4 Tropical, 5 Ice, 6 Cosmic Planet, 7 New Tamagotchi Planet, 8 Tamagotchi Planet).
   - `food`: the diet index within that field's foods, or `"any"`.
@@ -177,6 +180,8 @@ Each Tama folder holds four 65×65 layers, drawn in this order:
 2. `base.png`: everything that keeps its own colors (outlines, features, accessories). Leave the body pixels transparent here so the color layer shows through.
 3. `eyes.png`: the eyes, which can come from another Tama.
 4. `face.png`: anything drawn over the eyes.
+
+The app stacks these layers in the browser into one 65×65 picture for each Tama (and each Tama Cell), then scales it up with sharp pixels wherever it is shown.
 
 To add a Tama, add its entry to `tama_defs.json` and a folder with these four files under `images/tamas/`.
 
